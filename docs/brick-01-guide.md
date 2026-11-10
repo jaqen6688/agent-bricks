@@ -84,8 +84,23 @@ curl -s -N -X POST http://localhost:8000/agui -H "Content-Type: application/json
   | grep -oE '"type":"[A-Z_]+"' | sort | uniq -c | sort -rn
 ```
 
-**观察**：`TEXT_MESSAGE_CONTENT` 数量 ≈ 回复 token 数；`RUN_FINISHED` 里有 `usage`（token 消耗统计）。
-**学到**：流式 = 很多小事件；token 计费就是这样统计出来的。
+**观察**（实测参考，数字每次都会变）：
+
+```
+  44 "type":"RAW"                ← LangChain 原始回调事件，适配层原样透传（调试用）
+   5 "type":"TEXT_MESSAGE_CONTENT" ← 回复内容分片（每片几个字符，不是 1 token=1 条）
+   2 "type":"STATE_SNAPSHOT"
+   1 "type":"TEXT_MESSAGE_START/END"   ← 一条回复的起止标记
+   1 "type":"STEP_STARTED/FINISHED"    ← 进入/离开 call_model 节点
+   1 "type":"RUN_STARTED/FINISHED"     ← 整次运行的起止（FINISHED 里带 usage token 统计）
+   1 "type":"MESSAGES_SNAPSHOT"
+```
+
+两个要点：
+- **RAW 是"透视镜"**：想看 LangChain 内部发生了什么，看 RAW 里的 `"event":"on_chat_model_stream"` 等原始事件即可；前端不会消费它们
+- **TEXT_MESSAGE_CONTENT 是分片不是单字**：DeepSeek 每次返回几个字符，适配层按到达批次合并，所以数量 ≈ 输出分片数，远小于 token 数
+
+**学到**：流式 = 很多小事件；区分"协议标准事件"和"RAW 调试事件"；token 计费看 `RUN_FINISHED.usage`。
 
 ## 5. FAQ
 
