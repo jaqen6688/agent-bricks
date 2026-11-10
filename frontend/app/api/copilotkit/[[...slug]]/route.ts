@@ -17,8 +17,11 @@ const agentUrl = process.env.AGENT_BACKEND_URL || "http://localhost:8000/agui";
 
 const runtime = new CopilotRuntime({
   agents: {
-    // 与后端 LangGraphAgent(name="chat_agent") 保持一致（砖 1：接 LLM 的最小 Agent）
-    chat_agent: new HttpAgent({ url: agentUrl }),
+    // agent 注册表：键名与后端 LangGraphAgent(name=...) 保持一致
+    // 砖 2 起所有历史 agent 都保留在这里，改 providers.tsx 的 agentId 即可切换对比
+    tools_agent: new HttpAgent({ url: agentUrl }), // 砖 2：工具调用（主端点 /agui）
+    chat_agent: new HttpAgent({ url: `${agentUrl}-chat` }), // 砖 1：最小 agent
+    echo_agent: new HttpAgent({ url: `${agentUrl}-echo` }), // 砖 0：echo
   },
   // 单机学习环境：开放 threads 访问（多用户部署时应改用 identifyUser 按用户隔离）
   threads: { access: "open" },

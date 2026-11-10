@@ -16,6 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import get_settings
 from app.graphs.brick_00_echo import graph as echo_graph
 from app.graphs.brick_01_minimal_agent import graph as chat_graph
+from app.graphs.brick_02_tools import graph as tools_graph
 
 settings = get_settings()  # 读取 .env 里的配置
 
@@ -36,10 +37,15 @@ app.add_middleware(
 # add_langgraph_fastapi_endpoint 把它挂到指定路径上。
 # 之后前端发消息到该路径，适配层自动：解析请求 → 运行 graph → 流式吐出事件。
 #
-# /agui     ← 主端点，当前由砖 1 的 chat_agent 提供（前端连接的就是它）
-# /agui-echo ← 砖 0 的 echo agent，保留作对照实验用
+# 历史端点全部保留（对照学习用），主端点 /agui 始终是最新一块砖：
+#   /agui       ← 砖 2 tools_agent（当前主力）
+#   /agui-chat  ← 砖 1 chat_agent（只会说话的最小 agent）
+#   /agui-echo  ← 砖 0 echo_agent（哑巴回显）
+tools_agent = LangGraphAgent(name="tools_agent", graph=tools_graph)
+add_langgraph_fastapi_endpoint(app, tools_agent, "/agui")
+
 chat_agent = LangGraphAgent(name="chat_agent", graph=chat_graph)
-add_langgraph_fastapi_endpoint(app, chat_agent, "/agui")
+add_langgraph_fastapi_endpoint(app, chat_agent, "/agui-chat")
 
 echo_agent = LangGraphAgent(name="echo_agent", graph=echo_graph)
 add_langgraph_fastapi_endpoint(app, echo_agent, "/agui-echo")
