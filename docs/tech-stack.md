@@ -1,0 +1,106 @@
+# Agent Bricks 技术栈文档
+
+> 项目定位：从 0 到 1、从 1 到 10，像砌砖一样逐块搭建一个 Agent。每块砖解决一个核心问题，后端基于 LangGraph。
+
+## 1. 总体架构
+
+```
+┌─────────────────────────────┐
+│  前端 Next.js + CopilotKit   │  聊天 UI / 流式渲染 / 工具调用可视化 / 审批 UI
+└──────────────┬──────────────┘
+               │  AG-UI 协议（SSE 事件流）
+┌──────────────▼──────────────┐
+│  FastAPI（统一入口）          │  /agui 路由挂 AG-UI 适配层 + 自有 API（鉴权、文件上传等）
+└──────────────┬──────────────┘
+               │
+┌──────────────▼──────────────┐
+│  LangGraph Agent            │  StateGraph 编排 / 工具调用 / 记忆 / RAG / 多 Agent
+└──────────────┬──────────────┘
+               │
+┌──────────────▼──────────────┐
+│  PostgreSQL 16 + pgvector   │  checkpoint/记忆 + 向量检索 + 业务数据
+└─────────────────────────────┘
+```
+
+## 2. 技术选型
+
+| 层 | 选型 | 说明 |
+|---|---|---|
+| 后端语言 | Python 3.12+ | |
+| 包管理 | uv | |
+| Agent 编排 | LangGraph | `StateGraph`、工具调用、checkpointer、interrupt |
+| HTTP 服务 | FastAPI + uvicorn | 统一入口，AG-UI 端点挂载于此 |
+| AG-UI 适配 | `langgraph-ag-ui-python`（后端）+ AG-UI 协议（前端） | 后端暴露标准事件流 |
+| 前端 | Next.js + CopilotKit | React SDK，聊天组件、状态同步、Human-in-the-Loop UI |
+| 数据库 | PostgreSQL 16 + pgvector（HNSW 索引） | 一库三用：记忆 / RAG 向量 / 业务数据 |
+| 持久化 | `langgraph-checkpoint-postgres` + psycopg | 多轮会话、interrupt 恢复 |
+| LLM 接入 | `langchain-openai`（OpenAI 兼容接口） | 换厂商只改环境变量 |
+| 基础设施 | Docker Compose | 本地一键起 Postgres |
+| 调试追踪 | LangSmith | 后期（砖 7）接入 |
+
+### 2.1 LangChain 的使用边界
+
+只使用 LangChain 的"内核"，不引入全家桶：
+
+| 包 | 是否引入 | 用途 |
+|---|---|---|
+| `langgraph` | ✅ 核心 | Agent 编排 |
+| `langchain-core` | ✅（LangGraph 间接依赖，自动安装） | `HumanMessage`/`AIMMessage`、`@tool`、模型抽象 |
+| `langchain-openai` | ✅ | LLM 接入（OpenAI 兼容） |
+| `langchain`（主包） | ❌ | 遗留 Chain、AgentExecutor 已被 LangGraph 取代，禁止混用 |
+| `langchain-community` | ❌（用到再议） | 优先用轻量库替代（如 `pypdf`） |
+
+### 2.2 数据库选型依据
+
+- **为什么 Postgres 一库走全程**：checkpoint/记忆（`langgraph-checkpoint-postgres` 官方支持，含 thread 与 interrupt 恢复）、向量检索（pgvector，百万级以内 + HNSW 索引足够）、业务数据（普通 SQL），避免中途更换存储。
+- **不选专用向量库**（Qdrant/Milvus/Chroma）：多一个组件多一分运维成本；等向量规模真正上千万再引入。
+- 云托管备选：Supabase / Neon（免费层均自带 pgvector）。
+
+## 3. 砖块路线
+
+每块砖一个独立目录（如 `brick-01-minimal-agent/`），共享基础设施放 `common/`，可独立运行、可对照学习。
+
+| # | 砖 | 核心问题 | 关键知识点 |
+|---|---|---|---|
+| 0 | 项目骨架 | 前后端打通 | 目录结构、docker-compose、`.env`、FastAPI 挂载 AG-UI、CopilotKit 连通 |
+| 1 | 最小 Agent | LLM 会跑 | `StateGraph`、节点、边、编译运行 |
+| 2 | 工具调用 | Agent 能动手 | `@tool`、`ToolNode`、`tools_condition`、ReAct 循环 |
+| 3 | 记忆 | 会话能续 | Postgres checkpointer、thread、多轮会话 |
+| 4 | RAG | 知识可查 | 文档加载/切分、pgvector 检索节点 |
+| 5 | 多 Agent | 分工协作 | supervisor 模式、agent 间消息传递 |
+| 6 | 人机协同 | 关键操作可控 | `interrupt` + CopilotKit 审批 UI、流式/结构化输出 |
+| 7 | 工程化 | 能上线 | 测试、部署、LangSmith 追踪、错误重试 |
+| 8 | 前端进阶 | 体验加分 | 状态双向同步、generative UI |
+
+## 4. 依赖清单（后端）
+
+```toml
+[project]
+dependencies = [
+    "langgraph>=0.4",
+    "langchain-openai>=0.3",
+    "langgraph-ag-ui-python",
+    "langgraph-checkpoint-postgres",
+    "fastapi>=0.115",
+    "uvicorn[standard]",
+    "psycopg[binary,pool]",
+    "pydantic-settings",
+    "python-dotenv",
+]
+```
+
+## 5. 环境变量约定（`.env`）
+
+```bash
+# LLM（OpenAI 兼容接口，换厂商只改这三项）
+LLM_API_KEY=sk-xxx
+LLM_BASE_URL=https://api.openai.com/v1
+LLM_MODEL=gpt-4o-mini
+
+# 数据库
+DATABASE_URL=postgresql://agent:agent@localhost:5432/agent_bricks
+
+# 可选：LangSmith
+LANGCHAIN_TRACING_V2=false
+LANGCHAIN_API_KEY=
+```
