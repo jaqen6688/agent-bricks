@@ -15,6 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import get_settings
 from app.graphs.brick_00_echo import graph as echo_graph
+from app.graphs.brick_01_minimal_agent import graph as chat_graph
 
 settings = get_settings()  # 读取 .env 里的配置
 
@@ -32,10 +33,16 @@ app.add_middleware(
 
 # ---- 核心：把 graph 暴露成 AG-UI 端点 ----
 # LangGraphAgent 给 graph 起个名字（前端用这个名字找到它），
-# add_langgraph_fastapi_endpoint 把它挂到 /agui 路径上。
-# 之后前端发消息到 /agui，适配层自动：解析请求 → 运行 graph → 流式吐出事件。
+# add_langgraph_fastapi_endpoint 把它挂到指定路径上。
+# 之后前端发消息到该路径，适配层自动：解析请求 → 运行 graph → 流式吐出事件。
+#
+# /agui     ← 主端点，当前由砖 1 的 chat_agent 提供（前端连接的就是它）
+# /agui-echo ← 砖 0 的 echo agent，保留作对照实验用
+chat_agent = LangGraphAgent(name="chat_agent", graph=chat_graph)
+add_langgraph_fastapi_endpoint(app, chat_agent, "/agui")
+
 echo_agent = LangGraphAgent(name="echo_agent", graph=echo_graph)
-add_langgraph_fastapi_endpoint(app, echo_agent, "/agui")
+add_langgraph_fastapi_endpoint(app, echo_agent, "/agui-echo")
 
 
 @app.get("/health")

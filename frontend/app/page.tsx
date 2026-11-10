@@ -12,7 +12,7 @@ export default function Home() {
         Agent Bricks
       </h1>
       <p className="text-zinc-600 dark:text-zinc-400">
-        砖 0：前端 → CopilotKit Runtime → AG-UI → LangGraph echo agent
+        砖 1：最小 Agent —— 前端 → CopilotKit Runtime → AG-UI → LangGraph + DeepSeek
       </p>
       <Suspense fallback={<p className="text-sm text-zinc-500">加载聊天组件…</p>}>
         <Chat />

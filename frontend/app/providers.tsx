@@ -19,7 +19,7 @@ import { CopilotKitProvider } from "@copilotkit/react-core/v2";
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <Suspense fallback={children}>
-      <CopilotKitProvider runtimeUrl="/api/copilotkit" agentId="echo_agent">
+      <CopilotKitProvider runtimeUrl="/api/copilotkit" agentId="chat_agent">
         {children}
       </CopilotKitProvider>
     </Suspense>
