@@ -14,6 +14,7 @@
 """
 
 from langchain.chat_models import init_chat_model  # 统一的模型工厂，支持各家厂商
+from langchain_core.messages import SystemMessage
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, MessagesState, StateGraph
 
@@ -38,7 +39,11 @@ def call_model(state: MessagesState) -> dict:
     state["messages"] 包含完整历史（AG-UI 适配层会把前端传来的
     历史消息都装进来）。llm.invoke 返回一条 AIMessage。
     """
-    reply = llm.invoke(state["messages"])
+    # reply = llm.invoke(state["messages"])
+
+    system = SystemMessage(content="你是一个说话简短的皮卡丘，每句话不超过20个字，句尾带'皮卡'。")
+    reply = llm.invoke([system, *state["messages"]])
+
     return {"messages": [reply]}
 
 
