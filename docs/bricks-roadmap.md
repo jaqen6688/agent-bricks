@@ -62,10 +62,11 @@ agent-bricks/
 - `@tool` 定义 2~3 个工具（如：时间查询、计算器、模拟天气）
 - `ToolNode` + `tools_condition` 组成标准 ReAct 循环
 - 前端展示工具调用过程（CopilotKit 的工具事件渲染）
+- **从本砖起每砖带测试**：用 `FakeChatModel` 替身单测 graph（不依赖网络），工具调用循环至少 1 个测试用例
 
-**知识点**：工具绑定、多轮 tool→LLM 循环终止条件、AG-UI 的工具事件（TOOL_CALL_START/ARGS/END）。
+**知识点**：工具绑定、多轮 tool→LLM 循环终止条件、AG-UI 的工具事件（TOOL_CALL_START/ARGS/END）、测试替身（FakeChatModel）。
 
-**验收**：问"北京现在几点+3小时是几点"→ 前端能看到工具被调用两次并给出正确答案。
+**验收**：问"北京现在几点+3小时是几点"→ 前端能看到工具被调用两次并给出正确答案；`uv run pytest` 通过。
 
 ---
 
@@ -77,11 +78,13 @@ agent-bricks/
 - 接入 `langgraph-checkpoint-postgres`（AsyncPostgresSaver）
 - thread 概念：每个会话一个 thread_id，前端传给后端
 - 前端支持新建/切换/历史会话列表
+- **可观测性提前接入**：LangSmith 接入（配置已在 `.env` 约定中），能看每轮对话的完整执行 trace——从本砖起调试先看 trace 再猜
+- （前端热身，30 分钟）：在页面上显示一个来自后端的字段（如当前 thread 的消息数），为砖 6 的审批 UI 铺垫，避免前端代码一次性憋到砖 6
 - （进阶）`InMemoryStore` 跨 thread 的长期记忆
 
-**知识点**：checkpointer 原理、thread vs store、state 快照恢复。
+**知识点**：checkpointer 原理、thread vs store、state 快照恢复、LangSmith trace。
 
-**验收**：聊几轮 → 重启后端 → 刷新页面选回原 thread → 上下文仍在。
+**验收**：聊几轮 → 重启后端 → 刷新页面选回原 thread → 上下文仍在；LangSmith 里能看到本次会话的 trace。
 
 ---
 
@@ -137,15 +140,15 @@ agent-bricks/
 **目标**：从"能跑"到"能维护、能上线"。
 
 **内容**：
-- LangSmith 接入：trace 图执行、查看每个节点的输入输出
-- pytest：graph 单测（FakeChatModel）、API 集成测试
+- pytest 扩展：API 集成测试（FastAPI TestClient）；graph 单测在砖 2 起已积累，这里补齐覆盖
+- LangSmith 进阶：trace 分析、评估（evals）
 - 错误处理与重试（节点级 retry policy）
 - Docker 化 backend + frontend，compose 一键全起
 - 生产部署要点（多 worker、SSE 反代配置）
 
-**知识点**：可观测性、测试策略、retry/fallback、容器化。
+**知识点**：集成测试、评估（evals）、retry/fallback、容器化。
 
-**验收**：`docker compose up` 一条命令全栈起；LangSmith 里能看到完整执行链；CI 跑通测试。
+**验收**：`docker compose up` 一条命令全栈起；CI 跑通全部测试。
 
 ---
 
@@ -175,10 +178,11 @@ agent-bricks/
 
 砌完一块砖后，必须依次完成以下五步，缺一不可：
 
-1. **验证可运行**：按该砖的"验收"标准实测通过（能跑、能看到，不接受"应该没问题"）
+1. **验证可运行**：按该砖的"验收"标准实测通过（能跑、能看到，不接受"应该没问题"）；自砖 2 起，`uv run pytest` 必须通过
 2. **写导读文档** `docs/brick-XX-guide.md`：消息流向、逐文件分级导读（必须懂/黑盒）、动手实验、FAQ、踩坑记录、自查清单
 3. **补充中文注释**：本砖新增/修改的每个文件，文件头部标注角色与链路位置，核心逻辑逐行讲解，保持小白可读
 4. **git 提交**：提交信息格式 `brick-XX: 一句话描述`（文档修正等小改动用 `docs:` / `fix:` 前缀）
 5. **打 git 标签**：`git tag brick-XX`，让 `git show brick-XX:...`、`git diff brick-XX brick-YY` 等回看命令始终可用
 
 > 用词规范：全项目统一说"砖 / 砌砖"，不使用"积木"。
+> 复用原则：**老砖只能看，不能复用**——新砖需要旧能力时复制一份再改，不 import 旧砖的图（新旧图假设可能不同，避免隐蔽 bug）。
