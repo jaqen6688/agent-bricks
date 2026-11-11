@@ -3,47 +3,6 @@
 > 预计学习时间：2~3 小时。前提：砖 1 自查清单通过。
 > 本砖开始引入**每砖必带测试**（不花 token 的测试替身）。
 
----
-
-## 授课区（录课用，自学者跳过）
-
-### 课时信息
-
-- 建议时长：**1 节 × 30 分钟**（本砖是前半课程的高潮，工具卡片渲染视觉效果好）
-- 前置要求：砖 1 端到端正常；pytest 可用
-- 核心道具：`brick_02_tools.py` + `test_brick_02_tools.py`
-
-### 课时大纲
-
-| 时间 | 内容 | 演示 |
-|---|---|---|
-| 0-2min | 回顾 + 悬念："LLM 只会说话，怎么让它知道现在几点？" | 现场问砖 1 agent"现在几点"看它编答案 |
-| 2-6min | ReAct 心智模型：画循环图（agent↔tools） | 白板/画图 |
-| 6-14min | 现场砌：三个 @tool（docstring = 说明书）→ bind_tools → ToolNode/tools_condition | 编辑器为主 |
-| 14-18min | 测试替身：ScriptedChatModel 为什么不花 token | 跑 pytest 5 绿 |
-| 18-24min | 端到端高潮：问"现在几点？(3+5)*2 等于多少" | 浏览器看工具卡片 + pretty_agui 看 TOOL_CALL 事件 |
-| 24-28min | 拆解事件流：LLM 举手 → 参数流式 → 结果喂回 → 循环终止 | pretty_agui |
-| 28-30min | 作业（写自己的工具）+ 预告砖 3（记忆） | 讲义 |
-
-### 演示清单
-
-1. 反面教材：`uv run python scripts/pretty_agui.py "现在几点？" --url http://localhost:8000/agui-chat` → 砖 1 agent 瞎猜时间
-2. 正面演示：同一问题打到 `/agui` → TOOL_CALL_START/ARGS/END 逐行滚动（黄色高亮）
-3. 计算器参数逐字流式（`"3"` `"+"` `"5"` 一片片出）——讲"工具参数也是流"
-4. 浏览器里工具调用过程卡片渲染
-5. `uv run pytest -v` → 5 passed in 0.2s（强调零 token）
-6. 注入演示：让 LLM 传 `__import__...` 给计算器 → 测试已证明被拒
-
-### 录课提示
-
-- 工具卡片渲染效果随 CopilotKit 版本变化，录制前先跑一遍确认样式
-- ast 安全求值别逐行讲（超出主线），一句话带过"防止代码注入，测试里有用例"指给学生
-- 事件流演示时提前调大终端字号，黄色 TOOL_CALL 行是全场焦点
-
----
-
-## 自学区
-
 ## 1. 这一砖解决了什么问题？
 
 LLM 只能生成文字，但真实任务需要"动手"：查时间、算数、查库、调 API。本砖让 agent 获得第一种"手"——**工具**，并掌握 LangGraph 的第一个**循环结构**（ReAct）。
@@ -160,3 +119,41 @@ LLM 传来的字符串本质是"不可信输入"。`eval("__import__('os').syste
 - [ ] 实验 1~4 全部完成
 - [ ] `uv run pytest` 5 个用例全绿，且明白每个用例在防什么
 - [ ] 能说出 `TOOL_CALL_START / ARGS / END / RESULT` 四种事件分别对应什么
+- [ ] （授课区维护）录完本课后，已按"实况"回写课时大纲与演示清单
+
+---
+
+## 授课区（录课用，自学者跳过）
+
+### 课时信息
+
+- 建议时长：**1 节 × 30 分钟**（本砖是前半课程的高潮，工具卡片渲染视觉效果好）
+- 前置要求：砖 1 端到端正常；pytest 可用
+- 核心道具：`brick_02_tools.py` + `test_brick_02_tools.py`
+
+### 课时大纲
+
+| 时间 | 内容 | 演示 |
+|---|---|---|
+| 0-2min | 回顾 + 悬念："LLM 只会说话，怎么让它知道现在几点？" | 现场问砖 1 agent"现在几点"看它编答案 |
+| 2-6min | ReAct 心智模型：画循环图（agent↔tools） | 白板/画图 |
+| 6-14min | 现场砌：三个 @tool（docstring = 说明书）→ bind_tools → ToolNode/tools_condition | 编辑器为主 |
+| 14-18min | 测试替身：ScriptedChatModel 为什么不花 token | 跑 pytest 5 绿 |
+| 18-24min | 端到端高潮：问"现在几点？(3+5)*2 等于多少" | 浏览器看工具卡片 + pretty_agui 看 TOOL_CALL 事件 |
+| 24-28min | 拆解事件流：LLM 举手 → 参数流式 → 结果喂回 → 循环终止 | pretty_agui |
+| 28-30min | 作业（写自己的工具）+ 预告砖 3（记忆） | 讲义 |
+
+### 演示清单
+
+1. 反面教材：`uv run python scripts/pretty_agui.py "现在几点？" --url http://localhost:8000/agui-chat` → 砖 1 agent 瞎猜时间
+2. 正面演示：同一问题打到 `/agui` → TOOL_CALL_START/ARGS/END 逐行滚动（黄色高亮）
+3. 计算器参数逐字流式（`"3"` `"+"` `"5"` 一片片出）——讲"工具参数也是流"
+4. 浏览器里工具调用过程卡片渲染
+5. `uv run pytest -v` → 5 passed in 0.2s（强调零 token）
+6. 注入演示：让 LLM 传 `__import__...` 给计算器 → 测试已证明被拒
+
+### 录课提示
+
+- 工具卡片渲染效果随 CopilotKit 版本变化，录制前先跑一遍确认样式
+- ast 安全求值别逐行讲（超出主线），一句话带过"防止代码注入，测试里有用例"指给学生
+- 事件流演示时提前调大终端字号，黄色 TOOL_CALL 行是全场焦点
