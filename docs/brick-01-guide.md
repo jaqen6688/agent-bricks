@@ -3,6 +3,45 @@
 > 预计学习时间：1~2 小时。前提：砖 0 的自查清单已全部通过。
 > 本砖配置：DeepSeek `deepseek-flash`（OpenAI 兼容接口），换厂商只改 `.env` 三行。
 
+---
+
+## 授课区（录课用，自学者跳过）
+
+### 课时信息
+
+- 建议时长：**1 节 × 25 分钟**
+- 前置要求：砖 0 全链路已通；`.env` 已填 LLM key（录课前先测一次连通性）
+- 核心道具：`backend/app/graphs/brick_01_minimal_agent.py`（本课只精读这一个文件）
+
+### 课时大纲
+
+| 时间 | 内容 | 演示 |
+|---|---|---|
+| 0-2min | 回顾：砖 0 的 echo agent 是"哑巴" | 复现一次 echo 回显 |
+| 2-5min | 目标与本课唯一新增：节点里调 LLM | 对比两版 graph 代码 |
+| 5-12min | 现场砌：init_chat_model + call_model（重点讲"LLM 没有记忆，历史就是记忆"） | 编辑器为主 |
+| 12-16min | 换端点：/agui 换成 chat_agent（讲 agent 注册表三方同名） | 编辑器 |
+| 16-20min | 端到端：浏览器提问 → 流式回答 | 浏览器 + pretty_agui |
+| 20-23min | 实验 2"记忆幻觉"现场演示（我叫小王→我叫什么→重启→不记得） | 终端 CLI |
+| 23-25min | 作业 + 预告砖 2（"下一课让它能动手"） | 讲义 |
+
+### 演示清单
+
+1. `uv run python scripts/pretty_agui.py "用一句话介绍你自己"` → TEXT_MESSAGE_CONTENT 逐片滚动（讲"分片≠token"）
+2. 浏览器问"你好" → DeepSeek 真实回复流式输出
+3. 记忆幻觉三连：`uv run python scripts/brick_01_cli.py` 里连问两轮 → 重启 → 再问不记得
+4. `RUN_FINISHED` 里展示 usage 的 token 统计
+
+### 录课提示
+
+- 实验性的皮卡丘改动不要带进录制主线（它在 git 历史 d91619a，可作为"课堂彩蛋"现场 git show）
+- 讲"换厂商只改 .env 三行"时点到为止，别展开各家 SDK 差异
+- token 统计数字每节课都不同，口播只说数量级
+
+---
+
+## 自学区
+
 ## 1. 这一砖解决了什么问题？
 
 砖 0 的 agent 是"哑巴"（回复写死在代码里）。本砖让 graph 拥有真实智能：**节点里调用 LLM**。同时理解 agent 的一个本质事实——

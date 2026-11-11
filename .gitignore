@@ -18,3 +18,6 @@ frontend/.env*.local
 .DS_Store
 .idea/
 .vscode/
+# 例外：教学项目的统一 IDE 配置需要提交（解释器路径、演示字号、推荐扩展）
+!.vscode/settings.json
+!.vscode/extensions.json
