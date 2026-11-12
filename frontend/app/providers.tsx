@@ -7,7 +7,7 @@
  *
  * 两个参数：
  *   runtimeUrl —— 告诉它去哪找 Runtime（就是同项目的 /api/copilotkit 路由）
- *   agentId    —— 默认和哪个 agent 对话（echo_agent，与后端、runtime 三处同名）
+ *   agentId    —— 默认和哪个 agent 对话（当前是砖 2 的 tools_agent，与后端、runtime 三处同名）
  *
  * Suspense 包裹的原因：CopilotKitProvider 内部读取浏览器时间等动态值，
  * Next 16 的静态预渲染不允许，用 Suspense 把它标记为"客户端再渲染"。
