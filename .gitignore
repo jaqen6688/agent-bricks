@@ -17,6 +17,9 @@ frontend/.env*.local
 # 系统与 IDE
 .DS_Store
 .idea/
+
+# 知识图谱分析产物（understand-anything 本机生成，换机器重建）
+.ua/
 .vscode/
 # 例外：教学项目的统一 IDE 配置需要提交（解释器路径、演示字号、推荐扩展）
 !.vscode/settings.json

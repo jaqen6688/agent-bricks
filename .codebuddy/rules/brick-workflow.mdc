@@ -1,0 +1,44 @@
+---
+alwaysApply: true
+description: agent-bricks 项目硬性约定：砖块工作流、git 纪律、用词规范、老砖只读原则
+---
+
+# Agent Bricks 项目硬性约定
+
+这是一个"像砌砖一样学 Agent 开发"的教学项目：一块砖 = 一节课 = 一个 git 标签。以下约定在所有请求中必须遵守。
+
+## 用词规范
+
+全项目统一使用"砖 / 砌砖"，**禁用"积木"**。文档、注释、提交信息、对话回复均如此。
+
+## 砖块收尾流程（每砌完一块砖，五步必做）
+
+1. **验证**：`uv run pytest` + `uv run ruff check app/` + 端到端 curl 实测（后端探活：`curl -s http://localhost:8000/health`）
+2. **写讲义** `docs/brick-XX-guide.md`，结构必须为：自学区在前（解决问题→心智地图→逐文件分级导读→动手实验→FAQ→踩坑记录→自查清单），**授课区垫底在文末**（课时信息/课时大纲/演示清单/录课提示），自查清单末尾含"录后回写"项
+3. **代码补详细中文注释**：文件头部标注角色与全链路位置，面向零基础读者；核心行逐行注释
+4. **git 提交**：格式 `brick-XX: 一句话描述`；文档修正/小修复用 `docs:` / `fix:` 前缀
+5. **打标签**：`git tag brick-XX`
+
+## git 纪律
+
+- `git add` **必须带明确路径**（如 `git add docs/`、`git add backend/app/graphs/`），禁止无脑 `git add -A`——曾发生实验残留被 docs 提交误扫入库的事故
+- 一砖一提交一标签，docs 小步单独提交
+- brick-00/01 标签内含实验残留（建仓库前实验已做），以 main 分支最新代码为准，不要试图用标签版本覆盖现有代码
+
+## 老砖只读原则
+
+- `backend/app/graphs/` 里的旧砖（brick_00_echo.py、brick_01_minimal_agent.py 等）**只能看，不能复用、不能重构、不能抽公共逻辑**——每块砖必须独立完整，供对照学习
+- 砖 0/1 没有测试是既定决策，不要补
+- 例外：**基础设施**可以复用（如未来砖 3 计划引入的公共 LLM 工厂）；业务逻辑不复用
+
+## 测试约定（砖 2 起）
+
+- 每块新砖必须带 pytest 测试，测试不许消耗 token：用测试替身（ScriptedChatModel 模式，按剧本伪造 LLM 响应）
+- graph 文件用 `build_graph(model)` 工厂函数抽出依赖，便于注入替身
+- 见 [test_brick_02_tools.py](mdc:backend/tests/test_brick_02_tools.py) 与 [brick_02_tools.py](mdc:backend/app/graphs/brick_02_tools.py)
+
+## 关键参考文档
+
+- 路线与收尾流程详情：[bricks-roadmap.md](mdc:docs/bricks-roadmap.md)
+- 讲义结构范例：[brick-02-guide.md](mdc:docs/brick-02-guide.md)
+- 三方同名约束（agent 注册表）：后端 `LangGraphAgent(name=...)`、前端 route.ts 键名、providers.tsx agentId 三处必须一致，改一处同步三处
