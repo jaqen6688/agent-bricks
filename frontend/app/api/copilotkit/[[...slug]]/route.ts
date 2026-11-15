@@ -17,9 +17,10 @@ const agentUrl = process.env.AGENT_BACKEND_URL || "http://localhost:8000/agui";
 
 const runtime = new CopilotRuntime({
   agents: {
-    // agent 注册表：键名与后端 LangGraphAgent(name=...) 保持一致
+    // agent 注册表：键名与后端 LangGraphAgent(name=...) 保持一致（三方同名约束）
     // 所有历史 agent 都保留在这里，改 providers.tsx 的 agentId 即可切换对比
-    memory_agent: new HttpAgent({ url: agentUrl }), // 砖 3：Postgres 记忆（主端点 /agui）
+    supervisor_agent: new HttpAgent({ url: agentUrl }), // 砖 5：多 Agent 调度（主端点 /agui）
+    rag_agent: new HttpAgent({ url: `${agentUrl}-rag` }), // 砖 4：记忆 + 检索（/agui-rag）
     tools_agent: new HttpAgent({ url: `${agentUrl}-tools` }), // 砖 2：工具调用（/agui-tools）
     chat_agent: new HttpAgent({ url: `${agentUrl}-chat` }), // 砖 1：最小 agent
     echo_agent: new HttpAgent({ url: `${agentUrl}-echo` }), // 砖 0：echo

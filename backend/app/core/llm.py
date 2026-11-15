@@ -9,7 +9,14 @@
     llm = get_llm()  # 全项目共享同一实例（@lru_cache 单例）
 
 注意：换厂商仍然只改 .env 三行（LLM_API_KEY / LLM_BASE_URL / LLM_MODEL），
-本文件永远不需要动。
+本文件几乎不需要动（见下方 DeepSeek 特例）。
+
+DeepSeek 特例（砖 5 踩坑）：模型名以 deepseek 开头时必须走 langchain-deepseek
+的 ChatDeepSeek，不能用通用 ChatOpenAI——DeepSeek 思考模式会在回复里附
+reasoning_content（非标字段），且要求多轮对话把历史消息的 reasoning_content
+原样回传；ChatOpenAI 只认 OpenAI 官方字段，回传时把 reasoning_content 丢掉，
+第二次 LLM 调用直接 400（"reasoning_content must be passed back"）。
+官方文档原话：指向 DeepSeek 等厂商时请用对应 provider 专用包。
 """
 
 from functools import lru_cache
@@ -28,9 +35,10 @@ def get_llm():
     变得不可预期——单例保证配置只在一个地方读一次。
     """
     settings = get_settings()
+    provider = "deepseek" if settings.llm_model.startswith("deepseek") else "openai"
     return init_chat_model(
         settings.llm_model,
-        model_provider="openai",  # OpenAI 兼容接口协议，换厂商不改这行
+        model_provider=provider,  # DeepSeek 走专包，其余走 OpenAI 兼容协议
         api_key=settings.llm_api_key,
         base_url=settings.llm_base_url,
     )

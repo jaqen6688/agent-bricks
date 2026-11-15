@@ -4,9 +4,10 @@
  *
  * 角色：把"聊天能力"注入整个 React 应用，并持有当前会话（thread）的身份证。
  *
- * 砖 3 的变化：
- *   1. agentId 换成砖 3 的 memory_agent（三方同名约束：后端 LangGraphAgent(name=...)
- *      = 本文件 agentId = route.ts agents 注册表键名）
+ * 砖 3 的变化：threadId 受控（见下方注释）。
+ * 砖 5 的变化：agentId 换成 supervisor_agent（三方同名约束：后端
+ * LangGraphAgent(name=...) = 本文件 agentId = route.ts agents 注册表键名；
+ * handoff-badge.tsx 里 useAgent({agentId}) 是第四处使用同一名字）。
  *   2. threadId 存在本组件的 useState 里，通过 ThreadStateProvider 下发给
  *      会话面板（thread-panel.tsx）和聊天侧栏（chat.tsx）：
  *      - ThreadPanel 的"新建/切换"本质都是 setThreadId(新的 id)
@@ -38,7 +39,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       {/* ThreadStateProvider 放在 CopilotKitProvider 外面：thread 状态不依赖
           CopilotKit；否则预渲染时 Provider 挂起、fallback 路径会丢掉上下文 */}
       <ThreadStateProvider threadId={threadId} setThreadId={setThreadId}>
-        <CopilotKitProvider runtimeUrl="/api/copilotkit" agentId="memory_agent">
+        <CopilotKitProvider runtimeUrl="/api/copilotkit" agentId="supervisor_agent">
           {children}
         </CopilotKitProvider>
       </ThreadStateProvider>

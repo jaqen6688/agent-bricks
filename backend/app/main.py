@@ -13,6 +13,9 @@
 
 砖 4 的结构变化：主力端点 /agui 换成 rag_agent（= 砖 3 记忆图 + 检索工具）；
 新增 /documents 上传接口（文档 → 切分 → embedding → pgvector）。
+
+砖 5 的结构变化：主力端点 /agui 换成 supervisor_agent（调度员指挥三个专家
+子图），rag_agent 降级为历史端点 /agui-rag。
 """
 
 from contextlib import asynccontextmanager
@@ -31,6 +34,7 @@ from app.graphs.brick_00_echo import graph as echo_graph
 from app.graphs.brick_01_minimal_agent import graph as chat_graph
 from app.graphs.brick_02_tools import graph as tools_graph
 from app.graphs.brick_04_rag import build_graph as build_rag_graph
+from app.graphs.brick_05_supervisor import build_graph as build_supervisor_graph
 
 settings = get_settings()  # 读取 .env 里的配置
 
@@ -49,18 +53,23 @@ async def lifespan(app: FastAPI):
     # 砖 4：建知识库表（幂等）——documents 表 + HNSW 向量索引
     await ensure_documents_table(pool)
 
-    # 主力图：砖 4 rag_agent = 砖 3 记忆图 + rag_search 检索工具。
+    # 主力图：砖 5 supervisor_agent = 调度员 + 三个专家子图（chat/tools/rag）。
+    # checkpointer 注入父图——整棵多 Agent 树共用一份会话记忆；
     # 检索走 pgvector（search_fn 不传，build_graph 内部用 pool 组装默认实现）。
     rag_graph = build_rag_graph(get_llm(), checkpointer=checkpointer, pool=pool)
     rag_agent = LangGraphAgent(name="rag_agent", graph=rag_graph)
-    add_langgraph_fastapi_endpoint(app, rag_agent, "/agui")
+    add_langgraph_fastapi_endpoint(app, rag_agent, "/agui-rag")
+
+    supervisor_graph = build_supervisor_graph(get_llm(), checkpointer=checkpointer, pool=pool)
+    supervisor_agent = LangGraphAgent(name="supervisor_agent", graph=supervisor_graph)
+    add_langgraph_fastapi_endpoint(app, supervisor_agent, "/agui")
 
     yield  # 应用运行中……
 
     await pool.close()  # 应用关闭：归还全部数据库连接
 
 
-app = FastAPI(title="Agent Bricks", version="0.3.0", lifespan=lifespan)
+app = FastAPI(title="Agent Bricks", version="0.4.0", lifespan=lifespan)
 
 # CORS：浏览器的安全机制。前端(localhost:3000)和后端(localhost:8000)端口不同，
 # 浏览器会拦截跨端口请求，必须在这里明确放行前端来源。
@@ -77,7 +86,8 @@ app.add_middleware(
 # add_langgraph_fastapi_endpoint 把它挂到指定路径上。
 #
 # 历史端点全部保留（对照学习用），主端点 /agui 始终是最新一块砖：
-#   /agui        ← 砖 4 rag_agent（记忆 + 知识库检索，当前主力，lifespan 里注册）
+#   /agui        ← 砖 5 supervisor_agent（多 Agent 调度，当前主力，lifespan 里注册）
+#   /agui-rag    ← 砖 4 rag_agent（单 agent 记忆 + 检索，lifespan 里注册）
 #   /agui-tools  ← 砖 2 tools_agent（无持久记忆的工具循环）
 #   /agui-chat   ← 砖 1 chat_agent（只会说话的最小 agent）
 #   /agui-echo   ← 砖 0 echo_agent（哑巴回显）
