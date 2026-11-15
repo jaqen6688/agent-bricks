@@ -23,6 +23,10 @@
 砖 7 的结构变化：新增 /agui-engineering 端点（工程化：重试/工具错误隔离/日志/兜底，
 见 brick_07_engineering.py）。它也是一块独立对照砖，主力 /agui 不变。本砖还补齐了
 工程化外围（集成测试、evals、Docker 化），集中在 README/讲义说明。
+
+砖 8 的结构变化：新增 /agui-genui 端点（Generative UI：结构化工具结果 → 前端天气卡片 +
+前端表单 context → agent）。它是独立对照砖，主力 /agui 不变。本砖的图用带 `ag-ui` 键的
+自定义 State 接收前端 context（见 brick_08_generative_ui.py）。
 """
 
 from contextlib import asynccontextmanager
@@ -44,6 +48,7 @@ from app.graphs.brick_04_rag import build_graph as build_rag_graph
 from app.graphs.brick_05_supervisor import build_graph as build_supervisor_graph
 from app.graphs.brick_06_human_in_the_loop import build_graph as build_hitl_graph
 from app.graphs.brick_07_engineering import build_graph as build_engineering_graph
+from app.graphs.brick_08_generative_ui import build_graph as build_genui_graph
 
 settings = get_settings()  # 读取 .env 里的配置
 
@@ -93,6 +98,13 @@ async def lifespan(app: FastAPI):
     engineering_graph = build_engineering_graph(get_llm(), checkpointer=checkpointer)
     engineering_agent = LangGraphAgent(name="engineering_agent", graph=engineering_graph)
     add_langgraph_fastapi_endpoint(app, engineering_agent, "/agui-engineering")
+
+    # 砖 8：Generative UI（结构化工具结果 → 天气卡片 + 前端表单 context → agent）。
+    # 独立端点 /agui-genui 对照用；主力 /agui 仍是砖 5 supervisor。
+    # 三方同名约束：这里 name="genui_agent" = route.ts agents 键名 = 前端组件 agentId。
+    genui_graph = build_genui_graph(get_llm(), checkpointer=checkpointer)
+    genui_agent = LangGraphAgent(name="genui_agent", graph=genui_graph)
+    add_langgraph_fastapi_endpoint(app, genui_agent, "/agui-genui")
 
     yield  # 应用运行中……
 

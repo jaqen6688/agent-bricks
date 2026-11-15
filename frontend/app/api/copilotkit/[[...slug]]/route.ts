@@ -22,6 +22,7 @@ const runtime = new CopilotRuntime({
     supervisor_agent: new HttpAgent({ url: agentUrl }), // 砖 5：多 Agent 调度（主端点 /agui）
     rag_agent: new HttpAgent({ url: `${agentUrl}-rag` }), // 砖 4：记忆 + 检索（/agui-rag）
     hitl_agent: new HttpAgent({ url: `${agentUrl}-hitl` }), // 砖 6：人机协同，高危操作前审批（/agui-hitl）
+    genui_agent: new HttpAgent({ url: `${agentUrl}-genui` }), // 砖 8：Generative UI，结构化天气结果→卡片（/agui-genui）
     tools_agent: new HttpAgent({ url: `${agentUrl}-tools` }), // 砖 2：工具调用（/agui-tools）
     chat_agent: new HttpAgent({ url: `${agentUrl}-chat` }), // 砖 1：最小 agent
     echo_agent: new HttpAgent({ url: `${agentUrl}-echo` }), // 砖 0：echo
