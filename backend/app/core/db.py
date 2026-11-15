@@ -17,6 +17,24 @@ from psycopg_pool import AsyncConnectionPool
 
 from app.core.config import get_settings
 
+# 给 setup() 自动建的 4 张表补数据库注释（COMMENT ON）。
+# 为什么在代码里做：这批表是 LangGraph 官方 setup() 自动建的，官方不带注释，
+# 数据库探查时（\dt / \d 表名）只能看到光秃秃的列名。表结构是官方 schema，
+# 我们不动它，只加"说明书"——COMMENT 幂等，重复执行无副作用。
+# 注意执行时机：必须放在 setup() 之后（表还不存在时 COMMENT 会报错）。
+_TABLE_COMMENTS = """
+COMMENT ON TABLE checkpoints IS 'LangGraph 记忆：State 快照索引。每个超级步一行，thread_id+checkpoint_id 定位，checkpoint/metadata 是 jsonb';
+COMMENT ON TABLE checkpoint_blobs IS 'LangGraph 记忆：按 State 通道分块存实际数据。blob 是 msgpack 序列化的 bytea（messages/__start__ 等 channel），恢复成 LangChain 消息对象靠它';
+COMMENT ON TABLE checkpoint_writes IS 'LangGraph 记忆：超级步进行中的写入暂存（未提交的中间态）。interrupt 恢复与失败重放依赖此表';
+COMMENT ON TABLE checkpoint_migrations IS 'LangGraph 记忆：setup() 建表脚本的版本号（v0~v9），幂等判断依据';
+COMMENT ON COLUMN checkpoints.thread_id IS '会话 ID（前端受控 threadId，AG-UI input.thread_id 映射而来）';
+COMMENT ON COLUMN checkpoints.checkpoint_ns IS 'checkpoint 命名空间（子图隔离用，主图恒为空串）';
+COMMENT ON COLUMN checkpoints.metadata IS 'jsonb：source=input/loop/interrupt、step 步号、writes（本步写入摘要）';
+COMMENT ON COLUMN checkpoint_blobs.channel IS 'State 通道名：__start__=入口输入，messages=对话历史（add_messages reducer 的值）';
+COMMENT ON COLUMN checkpoint_writes.channel IS '同 blobs 的 channel；另有 branch:to:xxx 路由占位（blob 为空）';
+COMMENT ON COLUMN checkpoint_writes.task_id IS '执行写入的节点任务 ID（对应 LangGraph 的 PULLED/ALLOW 等写入类别）';
+"""
+
 
 async def create_pool_and_checkpointer() -> tuple[AsyncConnectionPool, AsyncPostgresSaver]:
     """创建连接池和 Postgres checkpointer（本砖的记忆存档器）。
@@ -44,6 +62,12 @@ async def create_pool_and_checkpointer() -> tuple[AsyncConnectionPool, AsyncPost
 
     checkpointer = AsyncPostgresSaver(pool)
     await checkpointer.setup()  # 建表（幂等）
+
+    # 给官方表补注释（见上方 _TABLE_COMMENTS 的说明）——autocommit 模式下逐句执行
+    async with pool.connection() as conn:
+        for statement in _TABLE_COMMENTS.strip().split(";\n"):
+            await conn.execute(statement)
+
     return pool, checkpointer
 
 
