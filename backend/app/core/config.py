@@ -3,13 +3,26 @@
 原理：pydantic-settings 会自动把 .env 文件里的变量按名字装进 Settings 对象
 （环境变量名不区分大小写，LLM_API_KEY 对应 llm_api_key 字段）。
 
+⚠ 本文件顶部有一行 load_dotenv()，别删！原因见下：
+  .env 里的变量其实有"两条路"要走：
+    1. pydantic-settings 读进 Settings 对象 —— 项目自己的配置（LLM_API_KEY 等）
+    2. 第三方 SDK 直接读进程环境变量 os.environ —— 比如 LangSmith 的
+       LANGSMITH_TRACING / LANGSMITH_API_KEY（它不看 pydantic 的 Settings！）
+  pydantic-settings 只管路 1，不管路 2；而 `uv run` 也不会自动加载 .env。
+  所以必须用 load_dotenv() 把 .env 写进 os.environ，路 2 的 SDK 才能读到。
+  （踩坑实录见砖 3 讲义：不修这行，LANGSMITH_TRACING=true 是个摆设。）
+
 用法：在任意文件里 `from app.core.config import get_settings` 然后取字段。
 @lru_cache 保证全项目只创建一份配置对象。
 """
 
 from functools import lru_cache
 
+from dotenv import load_dotenv  # pydantic-settings 自带的依赖，直接复用
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# 把 backend/.env 写进 os.environ（幂等：已存在的环境变量不会被覆盖）
+load_dotenv()
 
 
 class Settings(BaseSettings):
