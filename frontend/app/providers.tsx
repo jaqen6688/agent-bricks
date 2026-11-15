@@ -39,7 +39,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       {/* ThreadStateProvider 放在 CopilotKitProvider 外面：thread 状态不依赖
           CopilotKit；否则预渲染时 Provider 挂起、fallback 路径会丢掉上下文 */}
       <ThreadStateProvider threadId={threadId} setThreadId={setThreadId}>
-        <CopilotKitProvider runtimeUrl="/api/copilotkit" agentId="supervisor_agent">
+        <CopilotKitProvider runtimeUrl="/api/copilotkit" agentId="genui_agent">
           {children}
         </CopilotKitProvider>
       </ThreadStateProvider>
