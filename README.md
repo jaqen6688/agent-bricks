@@ -89,6 +89,16 @@ curl -X POST http://localhost:8000/documents -F "file=@backend/samples/course-no
 docker exec agent-bricks-postgres psql -U agent -d agent_bricks -c "\dt+"  # 看表结构与注释
 ```
 
+## 文档索引
+
+| 文档 | 用途 |
+|---|---|
+| [docs/bricks-roadmap.md](docs/bricks-roadmap.md) | 砖块路线规划 + 每砖收尾六步约定 |
+| [docs/tech-stack.md](docs/tech-stack.md) | 技术选型、架构、依赖清单、环境变量 |
+| [docs/brick-XX-guide.md](docs/brick-08-guide.md) | 每课讲义（自学：导读/实验/FAQ/踩坑/自查） |
+| [docs/brick-XX-teaching-plan.md](docs/brick-08-teaching-plan.md) | 每课教案（讲师：逐段脚本/板书/演示/卡点） |
+| [docs/understand-tool-guide.md](docs/understand-tool-guide.md) | 代码知识图谱工具的使用指南（录课/讲解辅助） |
+
 ## 开发规范
 
-见 [docs/bricks-roadmap.md](docs/bricks-roadmap.md)：每块砖收尾必做五步（验证 / 讲义 / 注释 / 提交 / 打标签），一砖一提交一标签。
+见 [docs/bricks-roadmap.md](docs/bricks-roadmap.md)：每块砖收尾必做六步（验证 / 讲义 / 教案 / 注释 / 提交 / 打标签），讲义与教案职责分离，一砖一提交一标签。

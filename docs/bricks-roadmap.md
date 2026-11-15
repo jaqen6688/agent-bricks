@@ -158,7 +158,7 @@ agent-bricks/
 
 **内容**：
 - 自定义工具渲染：工具结果映射为 React 组件（如天气卡片、图表）
-- Agent 与页面状态双向同步（CopilotKit `useCoAgent`）
+- Agent 与页面状态双向同步（CopilotKit v2：`useAgentContext` 写 + `onStateSnapshotEvent` 读；v1 的 `useCoAgent` 已废弃）
 - 共享 state：前端表单作为 agent 的输入源
 
 **知识点**：AG-UI STATE 事件、generative UI 模式、受控组件。
