@@ -46,8 +46,9 @@ git diff brick-01 brick-02                                # 两块砖之间的�
 docker compose up -d
 
 # 2. 后端（先复制 backend/.env.example 为 backend/.env 并填入 LLM key）
-#    可选：填入 LANGSMITH_API_KEY（免费注册 smith.langchain.com），每轮对话
-#    的完整 trace 自动上报，调试 agent 行为先看 trace 再猜
+#    砖 4 起需填 EMBEDDING_API_KEY（阿里百炼平台申请，文档上传/检索用；
+#    只想跑砖 0~3 可不填）。可选：填 LANGSMITH_API_KEY（smith.langchain.com
+#    免费注册），每轮对话的完整 trace 自动上报，调试 agent 行为先看 trace 再猜
 cd backend && uv sync && uv run uvicorn app.main:app --port 8000
 
 # 3. 前端
@@ -64,6 +65,10 @@ uv run python scripts/pretty_agui.py "现在几点？"                       # �
 uv run python scripts/pretty_agui.py "你好" --url http://localhost:8000/agui-chat  # 指定端点
 uv run pytest                                                          # 跑测试
 ./scripts/restart-backend.sh                                           # 重启后端
+
+# 砖 4：知识库排障
+curl -X POST http://localhost:8000/documents -F "file=@notes.md"       # 上传文档（返回切块数）
+docker exec agent-bricks-postgres psql -U agent -d agent_bricks -c "\dt+"  # 看表结构与注释
 ```
 
 ## 开发规范
