@@ -21,6 +21,7 @@ const runtime = new CopilotRuntime({
     // 所有历史 agent 都保留在这里，改 providers.tsx 的 agentId 即可切换对比
     supervisor_agent: new HttpAgent({ url: agentUrl }), // 砖 5：多 Agent 调度（主端点 /agui）
     rag_agent: new HttpAgent({ url: `${agentUrl}-rag` }), // 砖 4：记忆 + 检索（/agui-rag）
+    hitl_agent: new HttpAgent({ url: `${agentUrl}-hitl` }), // 砖 6：人机协同，高危操作前审批（/agui-hitl）
     tools_agent: new HttpAgent({ url: `${agentUrl}-tools` }), // 砖 2：工具调用（/agui-tools）
     chat_agent: new HttpAgent({ url: `${agentUrl}-chat` }), // 砖 1：最小 agent
     echo_agent: new HttpAgent({ url: `${agentUrl}-echo` }), // 砖 0：echo

@@ -16,6 +16,9 @@
 
 砖 5 的结构变化：主力端点 /agui 换成 supervisor_agent（调度员指挥三个专家
 子图），rag_agent 降级为历史端点 /agui-rag。
+
+砖 6 的结构变化：新增 /agui-hitl 端点（人机协同：高危操作前 interrupt 暂停
+等人审批）。主力端点 /agui 仍是砖 5 的 supervisor_agent，本砖作为独立对照保留。
 """
 
 from contextlib import asynccontextmanager
@@ -35,6 +38,7 @@ from app.graphs.brick_01_minimal_agent import graph as chat_graph
 from app.graphs.brick_02_tools import graph as tools_graph
 from app.graphs.brick_04_rag import build_graph as build_rag_graph
 from app.graphs.brick_05_supervisor import build_graph as build_supervisor_graph
+from app.graphs.brick_06_human_in_the_loop import build_graph as build_hitl_graph
 
 settings = get_settings()  # 读取 .env 里的配置
 
@@ -64,6 +68,21 @@ async def lifespan(app: FastAPI):
     supervisor_agent = LangGraphAgent(name="supervisor_agent", graph=supervisor_graph)
     add_langgraph_fastapi_endpoint(app, supervisor_agent, "/agui")
 
+    # 砖 6：人机协同（HITL）。高危操作前 interrupt 暂停，前端弹审批卡等人批准/拒绝。
+    # 独立端点 /agui-hitl，不替换主力 /agui——作为对照学习用（前端切 agentId 体验）。
+    #
+    # 关键配置：LangGraphAgent 默认发 legacy 的 on_interrupt CustomEvent 且 RUN_FINISHED
+    # 不带 outcome；为了前端 ApprovalCard 能用标准的 onRunFinishedEvent(outcome="interrupt")
+    # 拿到中断列表，这里关掉 legacy 事件、打开结构化 outcome（ag-ui-langgraph 文档明确要求）。
+    hitl_graph = build_hitl_graph(get_llm(), checkpointer=checkpointer)
+    hitl_agent = LangGraphAgent(
+        name="hitl_agent",
+        graph=hitl_graph,
+        enable_legacy_on_interrupt_event=False,  # 发标准 AG-UI interrupt 事件
+        emit_interrupt_outcome=True,  # RUN_FINISHED 携带 outcome=interrupt
+    )
+    add_langgraph_fastapi_endpoint(app, hitl_agent, "/agui-hitl")
+
     yield  # 应用运行中……
 
     await pool.close()  # 应用关闭：归还全部数据库连接
@@ -88,6 +107,7 @@ app.add_middleware(
 # 历史端点全部保留（对照学习用），主端点 /agui 始终是最新一块砖：
 #   /agui        ← 砖 5 supervisor_agent（多 Agent 调度，当前主力，lifespan 里注册）
 #   /agui-rag    ← 砖 4 rag_agent（单 agent 记忆 + 检索，lifespan 里注册）
+#   /agui-hitl   ← 砖 6 hitl_agent（人机协同：高危操作前暂停审批，lifespan 里注册）
 #   /agui-tools  ← 砖 2 tools_agent（无持久记忆的工具循环）
 #   /agui-chat   ← 砖 1 chat_agent（只会说话的最小 agent）
 #   /agui-echo   ← 砖 0 echo_agent（哑巴回显）
