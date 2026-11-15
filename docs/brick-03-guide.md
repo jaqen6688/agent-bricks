@@ -129,6 +129,9 @@ AsyncPostgresSaver.setup() 建表语句里有并发建索引，Postgres 不允�
 **④ `crypto.randomUUID is not a function`（预渲染崩溃）**
 不能在 `useState(() => crypto.randomUUID())` 里生成 threadId——Next 16 预渲染阶段没有浏览器 API 且随机值破坏水合一致性。解法：useState("") + useEffect 里生成。连带发现 Providers 的 `Suspense fallback={children}` 在预渲染时会**不带 Provider 渲染 children**——所有读 context 的组件必须容忍"没有 Provider 的自己"。
 
+**⑥ `LANGSMITH_TRACING=true` 是个摆设——`.env` 的"两条路"**
+填了 Key、重启后端，LangSmith 控制台却一条 run 都没有。真凶：`.env` 里的变量有两条路——pydantic-settings 只把变量读进自己的 Settings 对象（路 1，`LLM_API_KEY` 走这条所以正常），而 LangSmith SDK 直接读进程环境变量 `os.environ`（路 2）；`uv run` 也不会自动加载 `.env`。路 2 无人铺路，开关自然失效。修法：`config.py` 顶部加一行 `load_dotenv()`（pydantic-settings 自带的传递依赖），把 `.env` 导入 `os.environ`。验证手段：`uv run python -c "import os; from app.core.config import get_settings; print(os.environ.get('LANGSMITH_TRACING'))"`。另一个教训：验证"云端有没有 trace"要用 langsmith SDK 的 `Client().list_runs()`，手写 REST 查询遇到 405 会被误读成"空列表"。
+
 **⑤ docker 容器名的迷惑行为**
 `docker ps` 里看到一个 `docker-db_postgres-1` 健康跑了 6 天，以为库在跑，实际那是**另一个项目**的内部容器（端口根本没映射到宿主机）。教训：compose 项目的容器要用 `cd 项目根 && docker compose ps` 看，别看全局 docker ps 猜。
 
