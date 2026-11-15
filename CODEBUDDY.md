@@ -67,4 +67,4 @@ CopilotSidebar (frontend/app/chat.tsx)
 3. **用词规范**：全项目统一"砖 / 砌砖"，禁用"积木"。
 4. **老砖只能看，不能复用**：graphs/ 里旧砖代码不抽公共逻辑、不重构，保持每块砖独立完整（砖 0/1 无测试也是既定决策）。例外：基础设施（砖 3 已落地公共 LLM 工厂 `core/llm.py`，后续砖直接复用）可以复用。
 5. **标签历史**：brick-00/01 标签内含实验残留（建仓库前实验已做），以 main 分支最新代码为准；brick-02 起标签即干净版。
-6. 砖 5 已完成（supervisor 多 Agent：3 专家子图 + Command 路由 + handoff 前端徽章 + 防死循环；LLM 当前 deepseek-chat——思考模型与多 Agent 回传历史不兼容，见 core/llm.py 注释）；下一块砖 6：人机协同（interrupt + 审批，见 docs/bricks-roadmap.md）。
+6. 砖 6 已完成（人机协同：interrupt 暂停高危工具 + 前端审批卡批准/拒绝 + 拒绝换方案；LangGraphAgent 必须 `enable_legacy_on_interrupt_event=False` + `emit_interrupt_outcome=True` 前端才能收到结构化中断，见 main.py 注释）；下一块砖 7：工程化（pytest 集成测试 + evals + Docker 化，见 docs/bricks-roadmap.md）。
