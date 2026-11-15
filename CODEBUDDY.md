@@ -1,6 +1,6 @@
 # CODEBUDDY.md This file provides guidance to CodeBuddy when working with code in this repository.
 
-这是一个"像砌砖一样学 Agent 开发"的教学项目：**一块砖 = 一节课 = 一个 git 标签**，每块砖可独立运行、可回看。当前已完成砖 0~5，砖 6~8 待砌（见 README 课程目录）。
+这是一个"像砌砖一样学 Agent 开发"的教学项目：**一块砖 = 一节课 = 一个 git 标签**，每块砖可独立运行、可回看。当前已完成砖 0~8（见 README 课程目录）。
 
 ## 常用命令
 
@@ -67,4 +67,4 @@ CopilotSidebar (frontend/app/chat.tsx)
 3. **用词规范**：全项目统一"砖 / 砌砖"，禁用"积木"。
 4. **老砖只能看，不能复用**：graphs/ 里旧砖代码不抽公共逻辑、不重构，保持每块砖独立完整（砖 0/1 无测试也是既定决策）。例外：基础设施（砖 3 已落地公共 LLM 工厂 `core/llm.py`，后续砖直接复用）可以复用。
 5. **标签历史**：brick-00/01 标签内含实验残留（建仓库前实验已做），以 main 分支最新代码为准；brick-02 起标签即干净版。
-6. 砖 7 已完成（工程化：brick_07_engineering.py 的 retry_policy/工具错误隔离/日志/循环兜底 + `/agui-engineering` 端点；集成测试 TestClient、evals 脚本、backend+frontend Dockerfile + compose 一键起；30 测试全绿）。下一块砖 8：前端进阶 Generative UI（见 docs/bricks-roadmap.md）。
+6. 砖 8 已完成（Generative UI：brick_08_generative_ui.py 的结构化天气工具 + 带 `ag-ui` 键的自定义 State + context 解析/回写；前端 weather-card.tsx 用 `useRenderTool` 渲染天气卡片、weather-prefs.tsx 用 `useAgentContext` 传表单 + 订阅 STATE_SNAPSHOT 回显；`/agui-genui` 端点 + route.ts `genui_agent`；35 测试全绿）。v2 无 useCoAgent，共享 state 靠 useAgentContext + onStateSnapshotEvent。注意 context 条目是 Pydantic Context 对象（属性访问）不是 dict，`_parse_prefs` 两者兼容。下一块砖 9（见 docs/bricks-roadmap.md）。

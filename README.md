@@ -18,9 +18,7 @@ Python + uv · LangGraph · FastAPI（AG-UI 协议）· PostgreSQL/pgvector · N
 | 6 | 砖 5：多 Agent 协作 | supervisor 调度 + 专家子图 + handoff 可视化 | `brick-05` | [docs/brick-05-guide.md](docs/brick-05-guide.md) |
 | 7 | 砖 6：人机协同（HITL） | interrupt 暂停 + 前端审批卡 + 拒绝换方案 | `brick-06` | [docs/brick-06-guide.md](docs/brick-06-guide.md) |
 | 8 | 砖 7：工程化 | 重试/错误隔离/日志/兜底 + 集成测试 + evals + Docker 一键起 | `brick-07` | [docs/brick-07-guide.md](docs/brick-07-guide.md) |
-| 7 | 砖 6：人机协同 | interrupt + 审批 UI | 待砌 | 待写 |
-| 8 | 砖 7：工程化 | 集成测试、evals、Docker 化 | 待砌 | 待写 |
-| 9 | 砖 8：前端进阶 | Generative UI、状态同步 | 待砌 | 待写 |
+| 9 | 砖 8：前端进阶 | Generative UI（工具结果→天气卡片）+ 表单 context 双向同步 | `brick-08` | [docs/brick-08-guide.md](docs/brick-08-guide.md) |
 
 每份讲义分两区：**自学区**（导读、实验、FAQ——正文，复习用）在前，**授课区**（课时大纲、演示清单——录课用）垫底。
 
