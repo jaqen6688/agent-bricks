@@ -1,0 +1,22 @@
+{
+  // 教学项目统一环境：学生克隆仓库即得同款配置
+  "python.defaultInterpreterPath": "${workspaceFolder}/backend/.venv/bin/python",
+  "python.analysis.extraPaths": ["${workspaceFolder}/backend"],
+  // 录课/演示可读性：大字号、行号
+  "editor.fontSize": 16,
+  "editor.lineNumbers": "on",
+  "editor.minimap.enabled": false,
+  "terminal.integrated.fontSize": 15,
+  // 编辑器标签：单击即固定为独立标签，避免预览模式复用同一个 tab（录课时一眼看清开了哪些文件）
+  "workbench.editor.showTabs": "multiple",
+  "workbench.editor.enablePreview": false,
+  "workbench.editor.enablePreviewFromQuickOpen": false,
+  // Python 文件保存时自动整理 import（配合 Ruff）
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.organizeImports": "explicit"
+    }
+  }
+}

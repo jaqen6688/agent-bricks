@@ -23,7 +23,9 @@ frontend/.env*.local
 
 # 知识图谱分析产物（understand-anything 本机生成，换机器重建）
 .ua/
-.vscode/
-# 例外：教学项目的统一 IDE 配置需要提交（解释器路径、演示字号、推荐扩展）
+# 忽略 .vscode 目录内容，但保留教学项目的统一 IDE 配置入库。
+# 注意：必须写 .vscode/*（忽略内容）而非 .vscode/（忽略目录），
+# 否则父目录被排除后，下面两行 ! 豁免不生效（git 规则）。
+.vscode/*
 !.vscode/settings.json
 !.vscode/extensions.json
