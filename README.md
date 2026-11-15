@@ -13,14 +13,14 @@ Python + uv · LangGraph · FastAPI（AG-UI 协议）· PostgreSQL/pgvector · N
 | 1 | 砖 0：项目骨架 | 前后端链路打通（echo agent） | `brick-00` | [docs/brick-00-guide.md](docs/brick-00-guide.md) |
 | 2 | 砖 1：最小 Agent | 接真实 LLM，State/节点/边 | `brick-01` | [docs/brick-01-guide.md](docs/brick-01-guide.md) |
 | 3 | 砖 2：工具调用 | @tool + ReAct 循环 + 测试替身 | `brick-02` | [docs/brick-02-guide.md](docs/brick-02-guide.md) |
-| 4 | 砖 3：记忆 | Postgres checkpointer + LangSmith | 待砌 | 待写 |
+| 4 | 砖 3：记忆 | Postgres checkpointer + LangSmith + 会话管理 | `brick-03` | [docs/brick-03-guide.md](docs/brick-03-guide.md) |
 | 5 | 砖 4：RAG | pgvector 检索节点 | 待砌 | 待写 |
 | 6 | 砖 5：多 Agent 协作 | supervisor 模式 | 待砌 | 待写 |
 | 7 | 砖 6：人机协同 | interrupt + 审批 UI | 待砌 | 待写 |
 | 8 | 砖 7：工程化 | 集成测试、evals、Docker 化 | 待砌 | 待写 |
 | 9 | 砖 8：前端进阶 | Generative UI、状态同步 | 待砌 | 待写 |
 
-每份讲义分两区：**授课区**（课时大纲、演示清单——录课用）+ **自学区**（导读、实验、FAQ——复习用）。
+每份讲义分两区：**自学区**（导读、实验、FAQ——正文，复习用）在前，**授课区**（课时大纲、演示清单——录课用）垫底。
 
 ## 三种使用方式
 
@@ -46,6 +46,8 @@ git diff brick-01 brick-02                                # 两块砖之间的�
 docker compose up -d
 
 # 2. 后端（先复制 backend/.env.example 为 backend/.env 并填入 LLM key）
+#    可选：填入 LANGSMITH_API_KEY（免费注册 smith.langchain.com），每轮对话
+#    的完整 trace 自动上报，调试 agent 行为先看 trace 再猜
 cd backend && uv sync && uv run uvicorn app.main:app --port 8000
 
 # 3. 前端
