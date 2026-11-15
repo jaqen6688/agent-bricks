@@ -8,19 +8,21 @@ Python + uv · LangGraph · FastAPI（AG-UI 协议）· PostgreSQL/pgvector · N
 
 ## 课程目录
 
-| 课 | 砖 | 核心问题 | git 标签 | 讲义 |
-|---|---|---|---|---|
-| 1 | 砖 0：项目骨架 | 前后端链路打通（echo agent） | `brick-00` | [docs/brick-00-guide.md](docs/brick-00-guide.md) |
-| 2 | 砖 1：最小 Agent | 接真实 LLM，State/节点/边 | `brick-01` | [docs/brick-01-guide.md](docs/brick-01-guide.md) |
-| 3 | 砖 2：工具调用 | @tool + ReAct 循环 + 测试替身 | `brick-02` | [docs/brick-02-guide.md](docs/brick-02-guide.md) |
-| 4 | 砖 3：记忆 | Postgres checkpointer + LangSmith + 会话管理 | `brick-03` | [docs/brick-03-guide.md](docs/brick-03-guide.md) |
-| 5 | 砖 4：RAG | 文档管道 + pgvector 检索工具 + 拒答纪律 | `brick-04` | [docs/brick-04-guide.md](docs/brick-04-guide.md) |
-| 6 | 砖 5：多 Agent 协作 | supervisor 调度 + 专家子图 + handoff 可视化 | `brick-05` | [docs/brick-05-guide.md](docs/brick-05-guide.md) |
-| 7 | 砖 6：人机协同（HITL） | interrupt 暂停 + 前端审批卡 + 拒绝换方案 | `brick-06` | [docs/brick-06-guide.md](docs/brick-06-guide.md) |
-| 8 | 砖 7：工程化 | 重试/错误隔离/日志/兜底 + 集成测试 + evals + Docker 一键起 | `brick-07` | [docs/brick-07-guide.md](docs/brick-07-guide.md) |
-| 9 | 砖 8：前端进阶 | Generative UI（工具结果→天气卡片）+ 表单 context 双向同步 | `brick-08` | [docs/brick-08-guide.md](docs/brick-08-guide.md) |
+| 课 | 砖 | 核心问题 | git 标签 | 讲义（自学） | 教案（讲师） |
+|---|---|---|---|---|---|
+| 1 | 砖 0：项目骨架 | 前后端链路打通（echo agent） | `brick-00` | [guide](docs/brick-00-guide.md) | 待补 |
+| 2 | 砖 1：最小 Agent | 接真实 LLM，State/节点/边 | `brick-01` | [guide](docs/brick-01-guide.md) | 待补 |
+| 3 | 砖 2：工具调用 | @tool + ReAct 循环 + 测试替身 | `brick-02` | [guide](docs/brick-02-guide.md) | 待补 |
+| 4 | 砖 3：记忆 | Postgres checkpointer + LangSmith + 会话管理 | `brick-03` | [guide](docs/brick-03-guide.md) | 待补 |
+| 5 | 砖 4：RAG | 文档管道 + pgvector 检索工具 + 拒答纪律 | `brick-04` | [guide](docs/brick-04-guide.md) | 待补 |
+| 6 | 砖 5：多 Agent 协作 | supervisor 调度 + 专家子图 + handoff 可视化 | `brick-05` | [guide](docs/brick-05-guide.md) | 待补 |
+| 7 | 砖 6：人机协同（HITL） | interrupt 暂停 + 前端审批卡 + 拒绝换方案 | `brick-06` | [guide](docs/brick-06-guide.md) | 待补 |
+| 8 | 砖 7：工程化 | 重试/错误隔离/日志/兜底 + 集成测试 + evals + Docker 一键起 | `brick-07` | [guide](docs/brick-07-guide.md) | 待补 |
+| 9 | 砖 8：前端进阶 | Generative UI（工具结果→天气卡片）+ 表单 context 双向同步 | `brick-08` | [guide](docs/brick-08-guide.md) | [plan](docs/brick-08-teaching-plan.md) |
 
-每份讲义分两区：**自学区**（导读、实验、FAQ——正文，复习用）在前，**授课区**（课时大纲、演示清单——录课用）垫底。
+每课两份文档，职责分离：**讲义**（`brick-XX-guide.md`）只服务自学——导读、实验、FAQ、踩坑、自查；
+**教案**（`brick-XX-teaching-plan.md`）只服务讲师——逐段口播脚本、板书设计、演示脚本、卡点预案、录后回写。
+自学者可忽略教案；讲师从教案直达，讲义保持纯净。
 
 ## 三种使用方式
 

@@ -1,6 +1,7 @@
 # 砖 8：前端进阶——Generative UI（Agent 生成界面）
 
-> 自学区在前（自学者按顺序读），授课区垫底在文末（录课用，自学可跳过）。
+> 本讲义是**自学版**（导读、实验、FAQ、踩坑、自查）。录课执讲用的完整教案在
+> [brick-08-teaching-plan.md](brick-08-teaching-plan.md)（逐段口播/板书/演示脚本/卡点预案）。
 > 用词约定：全项目统一"砖/砌砖"。老砖只能看、不复用——本砖是独立副本改造。
 
 ---
@@ -176,35 +177,8 @@ fallback 是裸 children，会被提前渲染——此时 `CopilotKitContext` �
 - [ ] context 条目为什么要用 `getattr` + `isinstance(dict)` 兼容（Pydantic 对象 vs dict）
 - [ ] v2 没有 useCoAgent，双向同步靠哪两个 API
 - [ ] 为什么默认 agentId 仍是 supervisor，怎么体验砖 8
-- [ ] **录后回写**：录课后按实况补一句"最容易卡住的一点"和演示时的真实耗时
 
 ---
 
-## 授课区（录课用，自学可跳过）
-
-**课时信息**：第 9 课 · 约 35 分钟 · 前置：砖 2（工具调用）、砖 5（agentId/route.ts 三方同名）、砖 7（工程化）
-
-**课时大纲**：
-1. (4min) 开场：从"Agent 回文字"到"Agent 生成界面"，看一眼最终天气卡片效果
-2. (7min) 心智地图：两条数据通道（结构化结果→卡片 / 表单 context→state 回显），画在白板上
-3. (8min) 后端走读：brick_08 的结构化工具 + GenUiState 的 `ag-ui` 键 + `_parse_prefs`
-4. (8min) 前端走读：weather-card 的 `useRenderTool` 三态渲染 + weather-prefs 的 `useAgentContext`/订阅
-5. (4min) 接线：main.py `/agui-genui` + route.ts `genui_agent` + page.tsx 挂载 + 切 agentId
-6. (3min) 演示：改表单 → 问天气 → 卡片 + "agent 已感知"回显
-7. (1min) 收尾：八块砖串讲——从 echo 到 Generative UI 的完整演进
-
-**演示清单**（录课前跑通一遍）：
-- [ ] `cd backend && uv run pytest` 全绿（35 例）
-- [ ] `cd frontend && npx tsc --noEmit` 无报错
-- [ ] 后端重启后 `curl /health` = 200、`POST /agui-genui` = 200
-- [ ] 端到端验收脚本：`uv run python /tmp/accept_b8.py`（context→卡片数据→state 回显全通过）
-- [ ] 前端切 `genui_agent`，改表单问天气，卡片和回显都出现
-
-**录课提示**：
-- 踩坑①（Context 对象不是 dict）是最好的"真实调试"素材——先跑出 `RUN_ERROR: 'Context' object
-  has no attribute 'get'`，再演示 `getattr` 兼容修复，让学员看到"协议层对象 vs 测试 dict"的差异。
-- 踩坑②（`ag-ui` 键 + functional TypedDict）要强调"不是语法问题，是输入过滤会丢数据"——
-  这是前后端契约，不是 Python 语法细节。
-- 演示时先不改 agentId，直接问天气看默认 supervisor（只回文字、无卡片），再切 genui_agent
-  重问，对比效果，让学员理解"Generative UI 是 agent 级能力"。
-- 录完按实况填写自查清单最后一项"录后回写"。
+> 讲师注意：录制本课的逐段口播、板书设计、演示脚本、卡点预案与录后回写表，
+> 见 [brick-08-teaching-plan.md](brick-08-teaching-plan.md)。
