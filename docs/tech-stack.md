@@ -36,7 +36,7 @@
 | 持久化 | `langgraph-checkpoint-postgres` + psycopg | 多轮会话、interrupt 恢复 |
 | LLM 接入 | `langchain-openai`（OpenAI 兼容接口） | 换厂商只改环境变量 |
 | 基础设施 | Docker Compose | 本地一键起 Postgres |
-| 调试追踪 | LangSmith | 后期（砖 7）接入 |
+| 调试追踪 | LangSmith | **砖 3 已接入**：纯环境变量开关（`.env` 的 LANGSMITH_* 三行），代码零改动；不填 KEY 完全不生效 |
 
 ### 2.1 LangChain 的使用边界
 
@@ -69,7 +69,7 @@
 | 4 | RAG | 知识可查 | 文档加载/切分、pgvector 检索节点 |
 | 5 | 多 Agent | 分工协作 | supervisor 模式、agent 间消息传递 |
 | 6 | 人机协同 | 关键操作可控 | `interrupt` + CopilotKit 审批 UI、流式/结构化输出 |
-| 7 | 工程化 | 能上线 | 测试、部署、LangSmith 追踪、错误重试 |
+| 7 | 工程化 | 能上线 | 集成测试、evals、Docker 化、错误重试（LangSmith 追踪已提前至砖 3） |
 | 8 | 前端进阶 | 体验加分 | 状态双向同步、generative UI |
 
 ## 4. 依赖清单（后端）
@@ -100,7 +100,9 @@ LLM_MODEL=gpt-4o-mini
 # 数据库
 DATABASE_URL=postgresql://agent:agent@localhost:5432/agent_bricks
 
-# 可选：LangSmith
-LANGCHAIN_TRACING_V2=false
-LANGCHAIN_API_KEY=
+# LangSmith 可观测性（砖 3 起，免费注册 smith.langchain.com 拿 KEY）
+# 注意：langchain-core 认的是 LANGSMITH_ 前缀变量（不是旧的 LANGCHAIN_*）
+LANGSMITH_TRACING=true
+LANGSMITH_API_KEY=lsv2_pt_xxx
+LANGSMITH_PROJECT=agent-bricks
 ```
