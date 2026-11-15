@@ -66,7 +66,7 @@
 | 1 | 最小 Agent | LLM 会跑 | `StateGraph`、节点、边、编译运行 |
 | 2 | 工具调用 | Agent 能动手 | `@tool`、`ToolNode`、`tools_condition`、ReAct 循环 |
 | 3 | 记忆 | 会话能续 | Postgres checkpointer、thread、多轮会话 |
-| 4 | RAG | 知识可查 | 文档加载/切分、pgvector 检索节点 |
+| 4 | RAG | 知识可查 | 文档切分/embedding、pgvector 检索**工具**、拒答纪律（工具 vs 节点取舍见讲义） |
 | 5 | 多 Agent | 分工协作 | supervisor 模式、agent 间消息传递 |
 | 6 | 人机协同 | 关键操作可控 | `interrupt` + CopilotKit 审批 UI、流式/结构化输出 |
 | 7 | 工程化 | 能上线 | 集成测试、evals、Docker 化、错误重试（LangSmith 追踪已提前至砖 3） |

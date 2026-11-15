@@ -1,6 +1,6 @@
 # CODEBUDDY.md This file provides guidance to CodeBuddy when working with code in this repository.
 
-这是一个"像砌砖一样学 Agent 开发"的教学项目：**一块砖 = 一节课 = 一个 git 标签**，每块砖可独立运行、可回看。当前已完成砖 0~3，砖 4~8 待砌（见 README 课程目录）。
+这是一个"像砌砖一样学 Agent 开发"的教学项目：**一块砖 = 一节课 = 一个 git 标签**，每块砖可独立运行、可回看。当前已完成砖 0~4，砖 5~8 待砌（见 README 课程目录）。
 
 ## 常用命令
 
@@ -50,10 +50,10 @@ CopilotSidebar (frontend/app/chat.tsx)
 ```
 
 - **前端**：`route.ts` 是 Runtime 层，agents 注册表里的键名必须与后端 `LangGraphAgent(name=...)` 三方一致（键名、后端 name、providers.tsx 的 agentId），改一处要同步三处。`providers.tsx` 的 agentId 决定前端当前对话的 agent（现为砖 3 memory_agent）。砖 3 起 `providers.tsx` 持有受控 threadId，经 `ThreadStateProvider` 下发给 `thread-panel.tsx`（会话新建/切换/列表，数据来自后端 `/threads`）和 `chat.tsx`（`<CopilotSidebar threadId={...}>`）。砖 6/8 才深入前端。
-- **main.py（约 95 行）**：HTTP 层 + lifespan（应用生命周期：启动时建 Postgres 连接池、建 checkpointer 表、组装带记忆的 graph；关闭时归还连接）。CORS 只放行 `.env` 的 `frontend_origin`。四个历史端点并存供对照：`/agui`（砖 3 memory_agent，主力，lifespan 里注册）、`/agui-tools`（砖 2 tools_agent）、`/agui-chat`（砖 1 chat_agent）、`/agui-echo`（砖 0 echo_agent）。另有 `GET /threads`、`GET /threads/{id}` 会话查询（前端热身用，读 checkpointer）。
-- **graphs/ 一砖一文件**：`brick_00_echo.py`（单节点直线）、`brick_01_minimal_agent.py`（节点调 LLM，`init_chat_model` 读 .env）、`brick_02_tools.py`（@tool 三件套 + ToolNode/tools_condition ReAct 循环，`build_graph(model)` 工厂抽出以便测试注入替身）、`brick_03_memory.py`（复制砖 2 改造，checkpointer 由参数注入：测试用 InMemorySaver，正式用 AsyncPostgresSaver，graph 在 main.py 的 lifespan 里组装）。砖 0~2 的老砖仍带 `InMemorySaver`。
-- **core/ 基础设施**（砖 3 起）：`config.py`（pydantic-settings + `@lru_cache` + `load_dotenv()`——后者必须保留，LangSmith 等 SDK 读进程环境变量而非 pydantic Settings）、`llm.py`（公共 LLM 工厂 `get_llm()`）、`db.py`（AsyncConnectionPool + AsyncPostgresSaver + 会话扫描）。
-- **测试**：`backend/tests/`，用 ScriptedChatModel 测试替身（不花 token）；`conftest.py` 用 `sys.path.insert` 让 tests 能 import app 包。测试是砖 2 起的硬性要求（砖 2 工具循环 5 例 + 砖 3 记忆机制 4 例）。
+- **main.py（约 150 行）**：HTTP 层 + lifespan（应用生命周期：启动时建 Postgres 连接池、建 checkpointer 表、建 documents 知识库表、组装带记忆 + 检索的 graph；关闭时归还连接）。CORS 只放行 `.env` 的 `frontend_origin`。四个历史端点并存供对照：`/agui`（砖 4 rag_agent，主力，lifespan 里注册）、`/agui-tools`（砖 2）、`/agui-chat`（砖 1）、`/agui-echo`（砖 0）。另有 `GET /threads`、`GET /threads/{id}` 会话查询（读 checkpointer）和 `POST /documents` 知识库上传（砖 4，.md/.txt，1MB 上限，需 python-multipart）。
+- **graphs/ 一砖一文件**：`brick_00_echo.py`（单节点直线）、`brick_01_minimal_agent.py`（节点调 LLM，`init_chat_model` 读 .env）、`brick_02_tools.py`（@tool 三件套 + ToolNode/tools_condition ReAct 循环，`build_graph(model)` 工厂抽出以便测试注入替身）、`brick_03_memory.py`（复制砖 2 改造，checkpointer 参数注入）、`brick_04_rag.py`（复制砖 3 + `rag_search` 检索工具（`make_rag_search` 工厂注入 search_fn）+ 拒答系统提示词；每轮临时拼 SystemMessage 不入 State）。砖 0~3 的老砖不动。
+- **core/ 基础设施**（砖 3 起）：`config.py`（pydantic-settings + `@lru_cache` + `load_dotenv()`——后者必须保留，LangSmith 等 SDK 读进程环境变量而非 pydantic Settings；含 EMBEDDING_* 三项）、`llm.py`（公共 LLM 工厂 `get_llm()`）、`db.py`（AsyncConnectionPool + AsyncPostgresSaver + 会话扫描 + 表注释）、`rag.py`（砖 4：切分/embedding/入库/检索四件套 + documents 表 HNSW 索引；`check_embedding_ctx_length=False` 对接 DashScope 必须保留）。
+- **测试**：`backend/tests/`，用 ScriptedChatModel 测试替身（不花 token）；`conftest.py` 用 `sys.path.insert` 让 tests 能 import app 包。测试是砖 2 起的硬性要求（砖 2 工具循环 5 例 + 砖 3 记忆机制 4 例 + 砖 4 RAG 5 例，共 14 例）。
 - **可观测性**：LangSmith 已接入（`.env` 的 LANGSMITH_* 三行，代码零改动）。验证 trace 是否上云用 langsmith SDK：`Client().list_runs(project_name="agent-bricks")`。
 
 ### AG-UI 协议要点（排障必懂）
@@ -67,4 +67,4 @@ CopilotSidebar (frontend/app/chat.tsx)
 3. **用词规范**：全项目统一"砖 / 砌砖"，禁用"积木"。
 4. **老砖只能看，不能复用**：graphs/ 里旧砖代码不抽公共逻辑、不重构，保持每块砖独立完整（砖 0/1 无测试也是既定决策）。例外：基础设施（砖 3 已落地公共 LLM 工厂 `core/llm.py`，后续砖直接复用）可以复用。
 5. **标签历史**：brick-00/01 标签内含实验残留（建仓库前实验已做），以 main 分支最新代码为准；brick-02 起标签即干净版。
-6. 砖 3 已完成（Postgres checkpointer + LangSmith + 前端会话面板）；下一块砖 4：RAG（pgvector 检索节点，见 docs/bricks-roadmap.md）。
+6. 砖 4 已完成（RAG：文档管道 + pgvector 检索工具 + 拒答纪律，embedding 走 DashScope text-embedding-v3）；下一块砖 5：多 Agent 协作（supervisor 模式，见 docs/bricks-roadmap.md）。

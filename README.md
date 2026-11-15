@@ -14,7 +14,7 @@ Python + uv · LangGraph · FastAPI（AG-UI 协议）· PostgreSQL/pgvector · N
 | 2 | 砖 1：最小 Agent | 接真实 LLM，State/节点/边 | `brick-01` | [docs/brick-01-guide.md](docs/brick-01-guide.md) |
 | 3 | 砖 2：工具调用 | @tool + ReAct 循环 + 测试替身 | `brick-02` | [docs/brick-02-guide.md](docs/brick-02-guide.md) |
 | 4 | 砖 3：记忆 | Postgres checkpointer + LangSmith + 会话管理 | `brick-03` | [docs/brick-03-guide.md](docs/brick-03-guide.md) |
-| 5 | 砖 4：RAG | pgvector 检索节点 | 待砌 | 待写 |
+| 5 | 砖 4：RAG | 文档管道 + pgvector 检索工具 + 拒答纪律 | `brick-04` | [docs/brick-04-guide.md](docs/brick-04-guide.md) |
 | 6 | 砖 5：多 Agent 协作 | supervisor 模式 | 待砌 | 待写 |
 | 7 | 砖 6：人机协同 | interrupt + 审批 UI | 待砌 | 待写 |
 | 8 | 砖 7：工程化 | 集成测试、evals、Docker 化 | 待砌 | 待写 |
