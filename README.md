@@ -31,11 +31,14 @@ Python + uv · LangGraph · FastAPI（AG-UI 协议）· PostgreSQL/pgvector · N
 
 ```bash
 ./scripts/teach.sh 5      # 右边代码 → brick-05 tag；左边教案 → 砖 5 教案
-./scripts/teach.sh main   # 回到 main 分支（工作区有未提交改动时会拒绝切换，先 commit/stash）
+git switch main           # 回到 main（切到旧 tag 后 teach.sh 本身不在那个快照里，用 git 命令返回）
 ```
 
-左屏编辑器固定打开项目根的 `.teaching-current.md`（脚本每次覆盖成当前课的教案，已 gitignore）。
-要改教案正文（如录后回写），改 `docs/brick-NN-teaching-plan.md` 源文件，别改 `.teaching-current.md`。
+> `teach.sh` 也支持 `./scripts/teach.sh main`（仅在 main 分支下可用）；切到旧 tag 后脚本文件不在工作区，
+> 直接用 `git switch main` 返回。工作区有未提交改动时脚本会拒绝切 tag，先 commit/stash。
+
+左屏编辑器固定打开项目根的 `.teaching-current.md`（脚本每次覆盖成当前课的教案，已 gitignore，切 tag 不丢）。
+要改教案正文（如录后回写），回 main 改 `docs/brick-NN-teaching-plan.md` 源文件，别改 `.teaching-current.md`。
 
 ## 三种使用方式
 
