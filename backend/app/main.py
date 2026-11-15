@@ -19,6 +19,10 @@
 
 砖 6 的结构变化：新增 /agui-hitl 端点（人机协同：高危操作前 interrupt 暂停
 等人审批）。主力端点 /agui 仍是砖 5 的 supervisor_agent，本砖作为独立对照保留。
+
+砖 7 的结构变化：新增 /agui-engineering 端点（工程化：重试/工具错误隔离/日志/兜底，
+见 brick_07_engineering.py）。它也是一块独立对照砖，主力 /agui 不变。本砖还补齐了
+工程化外围（集成测试、evals、Docker 化），集中在 README/讲义说明。
 """
 
 from contextlib import asynccontextmanager
@@ -39,6 +43,7 @@ from app.graphs.brick_02_tools import graph as tools_graph
 from app.graphs.brick_04_rag import build_graph as build_rag_graph
 from app.graphs.brick_05_supervisor import build_graph as build_supervisor_graph
 from app.graphs.brick_06_human_in_the_loop import build_graph as build_hitl_graph
+from app.graphs.brick_07_engineering import build_graph as build_engineering_graph
 
 settings = get_settings()  # 读取 .env 里的配置
 
@@ -82,6 +87,12 @@ async def lifespan(app: FastAPI):
         emit_interrupt_outcome=True,  # RUN_FINISHED 携带 outcome=interrupt
     )
     add_langgraph_fastapi_endpoint(app, hitl_agent, "/agui-hitl")
+
+    # 砖 7：工程化（生产级 Agent 样板）。重试 + 工具错误隔离 + 日志 + 循环兜底，
+    # 独立端点 /agui-engineering 对照用；主力 /agui 仍是砖 5 supervisor。
+    engineering_graph = build_engineering_graph(get_llm(), checkpointer=checkpointer)
+    engineering_agent = LangGraphAgent(name="engineering_agent", graph=engineering_graph)
+    add_langgraph_fastapi_endpoint(app, engineering_agent, "/agui-engineering")
 
     yield  # 应用运行中……
 

@@ -1,3 +1,14 @@
+# 砖 7：全栈一键起（之前只有 postgres，本砖补齐 backend + frontend）
+#
+# 一条命令起整套：  docker compose up -d
+#   1. postgres  —— 记忆/知识库底库（砖 3 起）
+#   2. backend   —— FastAPI（AG-UI 端点 /agui、/agui-engineering 等），8000 端口
+#   3. frontend  —— Next.js + CopilotKit，3000 端口
+#
+# 变量来源：backend 服务用 env_file 注入 backend/.env（LLM key、LangSmith 等），
+# 再用 environment 覆盖容器内才用得到的 DATABASE_URL（指向 postgres 服务名）。
+# frontend 通过 AGENT_BACKEND_URL 指向 backend 服务名（容器网络内），
+# 浏览器里仍走 http://localhost:3000 访问前端、localhost:8000 访问后端。
 services:
   postgres:
     image: pgvector/pgvector:pg16
@@ -16,6 +27,32 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    # 注入 .env 里的全部变量（LLM_API_KEY / LANGSMITH_* / 等）
+    env_file: ./backend/.env
+    # 容器内访问数据库走服务名，不走宿主机 localhost；CORS 允许浏览器来源
+    environment:
+      DATABASE_URL: postgresql://agent:agent@postgres:5432/agent_bricks
+      FRONTEND_ORIGIN: http://localhost:3000
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    # 容器内前端访问后端用服务名（而非 localhost）
+    environment:
+      AGENT_BACKEND_URL: http://backend:8000/agui
+    depends_on:
+      - backend
+    restart: unless-stopped
 
 volumes:
   postgres_data:
