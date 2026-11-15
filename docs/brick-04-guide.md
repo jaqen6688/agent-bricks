@@ -59,10 +59,11 @@ agent 遇到"知识库里可能有答案"的问题时，调 `rag_search` 工具�
 1. **拒答实验**：问 agent 一个文档外 + 非常识的问题（如"知识库里有没有讲
    量子纠错码的"），观察它调 `rag_search` 后老实说没有——再问"1+1 等于几"
    （常识题），观察它**不检索**直接答。两种行为都是系统提示词约束的。
-2. **切分实验**：把 `/tmp/course-notes.md` 改成一篇 2000 字的长段落重新上传，
+2. **切分实验**：把 `backend/samples/course-notes.md` 改成一篇 2000 字的长段落重新上传，
    对比 `documents` 表的块数和检索效果（`docker exec agent-bricks-postgres
    psql -U agent -d agent_bricks -c "SELECT chunk_index, length(content) FROM
-   documents WHERE filename='xxx'"`）。
+   documents WHERE filename='xxx'"`）。注意：上传接口不做查重，同一文件重复
+   上传会翻倍入库——怎么去重（按内容 hash？按文件名覆盖？）留给你思考。
 3. **温度实验**：问一个文档里有但表述模糊的问题，观察检索 score 和回答质量
    ——在 LangSmith trace 里看 rag_search 的入参出参。
 4. **节点版改造**（进阶）：把 rag_search 从 tools 列表拿掉，新增 retrieve
@@ -141,7 +142,7 @@ HNSW 查询性能更稳、召回更高，建索引慢一点但适合本场景。
 6. (4min) 踩坑复盘：供应商兼容性（token id 数组）+ psycopg 异步 API
 
 **演示清单**（录课前跑通一遍）：
-- [ ] `curl -X POST :8000/documents -F "file=@course-notes.md"` 返回 chunks 数
+- [ ] `curl -X POST :8000/documents -F "file=@backend/samples/course-notes.md"` 返回 chunks 数
 - [ ] psql `\d documents` 展示 vector 列和 HNSW 索引注释
 - [ ] 提问"内部代号" → 回答带（来源: course-notes.md）
 - [ ] 提问"量子纠错码" → 拒答 + 说明检索过程

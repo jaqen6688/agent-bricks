@@ -67,7 +67,7 @@ uv run pytest                                                          # 跑测�
 ./scripts/restart-backend.sh                                           # 重启后端
 
 # 砖 4：知识库排障
-curl -X POST http://localhost:8000/documents -F "file=@notes.md"       # 上传文档（返回切块数）
+curl -X POST http://localhost:8000/documents -F "file=@backend/samples/course-notes.md"  # 上传示例文档（返回切块数）
 docker exec agent-bricks-postgres psql -U agent -d agent_bricks -c "\dt+"  # 看表结构与注释
 ```
 
