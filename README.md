@@ -10,19 +10,32 @@ Python + uv · LangGraph · FastAPI（AG-UI 协议）· PostgreSQL/pgvector · N
 
 | 课 | 砖 | 核心问题 | git 标签 | 讲义（自学） | 教案（讲师） |
 |---|---|---|---|---|---|
-| 1 | 砖 0：项目骨架 | 前后端链路打通（echo agent） | `brick-00` | [guide](docs/brick-00-guide.md) | 待补 |
-| 2 | 砖 1：最小 Agent | 接真实 LLM，State/节点/边 | `brick-01` | [guide](docs/brick-01-guide.md) | 待补 |
-| 3 | 砖 2：工具调用 | @tool + ReAct 循环 + 测试替身 | `brick-02` | [guide](docs/brick-02-guide.md) | 待补 |
-| 4 | 砖 3：记忆 | Postgres checkpointer + LangSmith + 会话管理 | `brick-03` | [guide](docs/brick-03-guide.md) | 待补 |
-| 5 | 砖 4：RAG | 文档管道 + pgvector 检索工具 + 拒答纪律 | `brick-04` | [guide](docs/brick-04-guide.md) | 待补 |
-| 6 | 砖 5：多 Agent 协作 | supervisor 调度 + 专家子图 + handoff 可视化 | `brick-05` | [guide](docs/brick-05-guide.md) | 待补 |
-| 7 | 砖 6：人机协同（HITL） | interrupt 暂停 + 前端审批卡 + 拒绝换方案 | `brick-06` | [guide](docs/brick-06-guide.md) | 待补 |
-| 8 | 砖 7：工程化 | 重试/错误隔离/日志/兜底 + 集成测试 + evals + Docker 一键起 | `brick-07` | [guide](docs/brick-07-guide.md) | 待补 |
+| 1 | 砖 0：项目骨架 | 前后端链路打通（echo agent） | `brick-00` | [guide](docs/brick-00-guide.md) | [plan](docs/brick-00-teaching-plan.md) |
+| 2 | 砖 1：最小 Agent | 接真实 LLM，State/节点/边 | `brick-01` | [guide](docs/brick-01-guide.md) | [plan](docs/brick-01-teaching-plan.md) |
+| 3 | 砖 2：工具调用 | @tool + ReAct 循环 + 测试替身 | `brick-02` | [guide](docs/brick-02-guide.md) | [plan](docs/brick-02-teaching-plan.md) |
+| 4 | 砖 3：记忆 | Postgres checkpointer + LangSmith + 会话管理 | `brick-03` | [guide](docs/brick-03-guide.md) | [plan](docs/brick-03-teaching-plan.md) |
+| 5 | 砖 4：RAG | 文档管道 + pgvector 检索工具 + 拒答纪律 | `brick-04` | [guide](docs/brick-04-guide.md) | [plan](docs/brick-04-teaching-plan.md) |
+| 6 | 砖 5：多 Agent 协作 | supervisor 调度 + 专家子图 + handoff 可视化 | `brick-05` | [guide](docs/brick-05-guide.md) | [plan](docs/brick-05-teaching-plan.md) |
+| 7 | 砖 6：人机协同（HITL） | interrupt 暂停 + 前端审批卡 + 拒绝换方案 | `brick-06` | [guide](docs/brick-06-guide.md) | [plan](docs/brick-06-teaching-plan.md) |
+| 8 | 砖 7：工程化 | 重试/错误隔离/日志/兜底 + 集成测试 + evals + Docker 一键起 | `brick-07` | [guide](docs/brick-07-guide.md) | [plan](docs/brick-07-teaching-plan.md) |
 | 9 | 砖 8：前端进阶 | Generative UI（工具结果→天气卡片）+ 表单 context 双向同步 | `brick-08` | [guide](docs/brick-08-guide.md) | [plan](docs/brick-08-teaching-plan.md) |
 
 每课两份文档，职责分离：**讲义**（`brick-XX-guide.md`）只服务自学——导读、实验、FAQ、踩坑、自查；
 **教案**（`brick-XX-teaching-plan.md`）只服务讲师——逐段口播脚本、板书设计、演示脚本、卡点预案、录后回写。
 自学者可忽略教案；讲师从教案直达，讲义保持纯净。
+
+## 录课（双屏联动）
+
+教案常驻 `main` 分支、**不进 git tag**（tag 是代码快照，塞文档会污染 `git show`/`git diff` 回看）。
+用 `teach.sh` 一条命令联动双屏——右边代码切到对应课，左边教案切到对应课：
+
+```bash
+./scripts/teach.sh 5      # 右边代码 → brick-05 tag；左边教案 → 砖 5 教案
+./scripts/teach.sh main   # 回到 main 分支（工作区有未提交改动时会拒绝切换，先 commit/stash）
+```
+
+左屏编辑器固定打开项目根的 `.teaching-current.md`（脚本每次覆盖成当前课的教案，已 gitignore）。
+要改教案正文（如录后回写），改 `docs/brick-NN-teaching-plan.md` 源文件，别改 `.teaching-current.md`。
 
 ## 三种使用方式
 

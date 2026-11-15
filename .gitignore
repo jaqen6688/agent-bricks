@@ -18,6 +18,9 @@ frontend/.env*.local
 .DS_Store
 .idea/
 
+# 录课联动脚本 teach.sh 生成的当前教案（内容来自 main 的 docs/brick-NN-teaching-plan.md）
+.teaching-current.md
+
 # 知识图谱分析产物（understand-anything 本机生成，换机器重建）
 .ua/
 .vscode/

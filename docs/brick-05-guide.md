@@ -1,6 +1,6 @@
 """砖 5：多 Agent 协作（supervisor）—— 一个调度员指挥多个专家。
 
-> 自学区在前（自学者按顺序读），授课区垫底（录课用，自学可跳过）。
+> 本讲义是自学版。录课执讲用的完整教案在 [brick-05-teaching-plan.md](brick-05-teaching-plan.md)。
 
 ## 1. 一句话导读
 
@@ -146,29 +146,5 @@ supervisor 里 `state.get("handoff_count", 0)` 兜默认值。
 - [ ] supervisor 的决策消息为什么要 emit-messages: False + 不进 State？
 - [ ] 前端 HandoffBadge 的两个事件源分别是什么？
 
----
-
-## 授课区（录课用）
-
-**课时信息**：第 6 课 · 约 35 分钟 · 前置：砖 2（ReAct 循环）、砖 4（rag_search 工具）
-
-**课时大纲**：
-1. (4min) 开场：单 agent 挂满工具的问题；医院分诊台心智模型
-2. (6min) 图结构走读：子图作为节点、Command 路由、消息合并
-3. (6min) supervisor 决策实现：JSON 解析容错 + emit-messages 开关
-4. (6min) 防死循环三件套：计数 State + Command update + 强制收尾
-5. (5min) 前端：HandoffBadge 事件订阅链路（dispatch → 适配层 → useAgent）
-6. (5min) 实测：混合问题两次 handoff；LangSmith 分段 trace
-7. (3min) 踩坑复盘：reasoning_content 回传 / 决策泄漏 / 链式命令
-
-**演示清单**（录课前跑通一遍）：
-- [ ] 发"你好" → 一次 handoff，badge 显示"问答专家"
-- [ ] 上传 course-notes.md → 混合问题 → rag→tools 两次 handoff
-- [ ] badge 显示"上次调度：调度员 → 工具专家 · 理由…"
-- [ ] LangSmith：三个专家 trace 分段可见
-- [ ] `\dt` 无新表（多 Agent 不新增存储，State 全在 checkpoints 里）
-
-**录课提示**：决策随机性是本砖最好教的点——同一条混合问题多跑几次，
-展示 handoff 序列的浮动，自然引出"提示词管概率、代码管确定性"。
-下一块砖（人机协同）会在 tools 循环里插入 interrupt 审批点。
+> 讲师注意：逐段口播、板书设计、演示脚本与卡点预案见 [brick-05-teaching-plan.md](brick-05-teaching-plan.md)。
 """

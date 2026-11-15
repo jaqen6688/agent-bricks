@@ -1,6 +1,6 @@
 """砖 6：人机协同（Human-in-the-Loop，HITL）—— 关键操作前暂停等人批准。
 
-> 自学区在前（自学者按顺序读），授课区垫底（录课用，自学可跳过）。
+> 本讲义是自学版。录课执讲用的完整教案在 [brick-06-teaching-plan.md](brick-06-teaching-plan.md)。
 
 ## 1. 一句话导读
 
@@ -137,29 +137,5 @@ order = model.with_structured_output(DeleteOrder).invoke("删掉演示数据")
 - [ ] LangGraphAgent 哪两个 flag 决定前端能否收到结构化中断
 - [ ] 拒绝路径：前端发 cancelled → 后端走哪个分支（sentinel 字典 → decision.get 为 None）
 
----
-
-## 授课区（录课用）
-
-**课时信息**：第 7 课 · 约 35 分钟 · 前置：砖 3（checkpointer）、砖 2（工具/ReAct）
-
-**课时大纲**：
-1. (4min) 开场：为什么 agent 不能自己删库——手术签字心智模型
-2. (6min) 图结构走读：agent / tools / human_approval 三节点与路由
-3. (7min) interrupt 机制：暂停、payload、resume、checkpointer 硬前提
-4. (6min) 后端→前端事件链：ag-ui-langgraph 的标准 interrupt 配置（踩坑②）
-5. (6min) 前端 ApprovalCard：订阅中断、渲染卡片、resume 回传（踩坑①字段）
-6. (4min) 实测：批准→执行 / 拒绝→换方案；LangSmith 看中断点
-7. (2min) 进阶：with_structured_output 生成审批工单（不在中断点）
-
-**演示清单**（录课前跑通一遍）：
-- [ ] providers.tsx 改 agentId="hitl_agent"，发"把演示数据删掉"
-- [ ] 前端弹出橙色审批卡（message 含操作/目标/原因）
-- [ ] 点批准 → "已删除数据：演示数据"出现
-- [ ] 再发一次，点拒绝 → agent 改口未删除
-- [ ] LangSmith：run 在 human_approval 节点显示中断+恢复
-
-**录课提示**：踩坑②（LangGraphAgent 默认不发结构化中断）是最好教的"默认陷阱"——
-先演示默认配置下前端收不到卡片，再开 flag 见证卡片出现。下一块砖（砖 7 工程化）
-会补集成测试、evals、Docker 化与部署。
+> 讲师注意：逐段口播、板书设计、演示脚本与卡点预案见 [brick-06-teaching-plan.md](brick-06-teaching-plan.md)。
 """

@@ -1,6 +1,6 @@
 """砖 4：RAG（pgvector 检索）—— Agent 能查你上传的文档，还能"知道自己不知道"。
 
-> 自学区在前（自学者按顺序读），授课区垫底（录课用，自学可跳过）。
+> 本讲义是自学版。录课执讲用的完整教案在 [brick-04-teaching-plan.md](brick-04-teaching-plan.md)。
 
 ## 1. 一句话导读
 
@@ -127,27 +127,5 @@ HNSW 查询性能更稳、召回更高，建索引慢一点但适合本场景。
 - [ ] 工具版和节点版各自适合什么场景？
 - [ ] documents 表和 checkpoints 表为什么能共存于同一个库？
 
----
-
-## 授课区（录课用）
-
-**课时信息**：第 5 课 · 约 30 分钟 · 前置：砖 3（checkpointer 概念）
-
-**课时大纲**：
-1. (3min) 开场：演示"问课程代号，agent 瞎编"——砖 3 的痛点
-2. (5min) RAG 概念：图书馆 vs 档案柜；一段文档的一生（数据流图）
-3. (8min) 代码走读：chunk_text（重叠的意义）→ embed → HNSW 检索
-4. (5min) rag_search 工具工厂 + 拒答提示词；工具 vs 节点取舍
-5. (5min) 实测：上传 → 提问带引用 → 文档外拒答 → 记忆协作
-6. (4min) 踩坑复盘：供应商兼容性（token id 数组）+ psycopg 异步 API
-
-**演示清单**（录课前跑通一遍）：
-- [ ] `curl -X POST :8000/documents -F "file=@backend/samples/course-notes.md"` 返回 chunks 数
-- [ ] psql `\d documents` 展示 vector 列和 HNSW 索引注释
-- [ ] 提问"内部代号" → 回答带（来源: course-notes.md）
-- [ ] 提问"量子纠错码" → 拒答 + 说明检索过程
-- [ ] LangSmith trace 展示 rag_search 的入参出参
-
-**录课提示**：切分策略和阈值调优是开放问题，强调"没有银弹，看数据集"。
-下一块砖（多 Agent 协作）会把"检索该配给哪个 agent"变成真实的架构决策。
+> 讲师注意：逐段口播、板书设计、演示脚本与卡点预案见 [brick-04-teaching-plan.md](brick-04-teaching-plan.md)。
 """

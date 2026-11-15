@@ -1,6 +1,6 @@
 """砖 7：工程化——从"能跑"到"能上线"。
 
-> 自学区在前（自学者按顺序读），授课区垫底在文末（录课用，自学可跳过）。
+> 本讲义是自学版。录课执讲用的完整教案在 [brick-07-teaching-plan.md](brick-07-teaching-plan.md)。
 
 ## 1. 一句话导读
 
@@ -128,29 +128,5 @@ compose 服务名 `backend:8000`，经 `AGENT_BACKEND_URL` 注入。同理后端
 - [ ] Docker 里前端怎么找到后端（服务名 + AGENT_BACKEND_URL）
 - [ ] evals 和单测的区别（评估"质量"而非"不崩"）
 
----
-
-## 授课区（录课用）
-
-**课时信息**：第 8 课 · 约 40 分钟 · 前置：砖 2（工具）、砖 3（checkpointer）、砖 5（多 Agent）
-
-**课时大纲**：
-1. (4min) 开场：功能跑通 ≠ 能上线——赛车与安全带的类比
-2. (8min) 工程化四件套代码走读：RetryPolicy / ToolNode 隔离 / logging / 循环兜底
-3. (7min) 测试金字塔：图单测（替身）→ 集成测试（TestClient）→ evals（scripts）
-4. (8min) Docker 化：两个 Dockerfile + compose 一键起，容器内服务名衔接（踩坑⑥）
-5. (6min) 生产部署要点：SSE 反代、多 worker 与 checkpointer、重试 vs 兜底
-6. (5min) 实测：跑 pytest 全绿、跑 evaluate.py、docker compose up 起全栈
-7. (2min) 收尾：八块砖串起来——从 echo 到生产级 Agent
-
-**演示清单**（录课前跑通一遍）：
-- [ ] `uv run pytest` 全绿（30 例，含砖 7 新增 6 例）
-- [ ] `uv run python scripts/evaluate.py` 离线 2/2 通过
-- [ ] 改 `max_attempts=1` 跑重试测试看它变红，再改回
-- [ ] `docker compose up -d` 后浏览器开 localhost:3000 能聊天
-- [ ] 展示 Dockerfile 两段式 + compose 服务名衔接
-
-**录课提示**：踩坑①（conditional_edges 的 `__end__` 内部字符串）是最好教的"默认陷阱"——
-先演示 `KeyError: '__end__'`，再改成 `END` 常量见证通过。下一块砖（砖 8 前端进阶 Generative UI）
-会做天气卡片/图表的内联渲染，是体验提升而非工程底线。
+> 讲师注意：逐段口播、板书设计、演示脚本与卡点预案见 [brick-07-teaching-plan.md](brick-07-teaching-plan.md)。
 """
