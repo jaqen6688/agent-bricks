@@ -51,11 +51,11 @@ git -C "$ROOT" cat-file -e "main:$plan" 2>/dev/null || { echo "❌ main 上找�
 
 # 1) 左边教案：从 main 读，写到固定文件（不受 tag 切换影响）
 git -C "$ROOT" show "main:$plan" > "$CURRENT"
-echo "✅ 左边教案 → $CURRENT（左屏编辑器固定打开此文件）"
+echo "✅ 左边教案 → ${CURRENT}（左屏编辑器固定打开此文件）"
 
 # 2) 右边代码：切到对应 tag（有未提交改动则拒绝，避免误丢）
 if ! git -C "$ROOT" diff --quiet || ! git -C "$ROOT" diff --cached --quiet; then
-  echo "⚠️  工作区有未提交改动，无法安全切到 $tag。请先 commit 或 stash。"
+  echo "⚠️  工作区有未提交改动，无法安全切到 ${tag}。请先 commit 或 stash。"
   git -C "$ROOT" status --short
   echo "（左边教案已更新，但右边代码未切换）"
   exit 1
