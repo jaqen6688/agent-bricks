@@ -120,7 +120,7 @@ A：写靠 `useAgentContext`（随请求发 context），读靠 `agent.subscribe
 **Q：为什么默认 agentId 还是 supervisor，不直接切到 genui？**
 A：保持砖 5 主力端点不变是所有对照砖的约定（砖 6/7 同理）。要体验砖 8 手动切 agentId 即可。
 
-### 8. 踩坑记录（本砖实测踩到的 5 个）
+### 8. 踩坑记录（本砖实测踩到的 6 个）
 
 **① context 条目是 Pydantic `Context` 对象，不是 dict（本砖第一个 RUN_ERROR）**
 端到端实测报 `RUN_ERROR: 'Context' object has no attribute 'get'`。原因：ag-ui-langgraph 适配层
@@ -154,6 +154,18 @@ GenUiState = TypedDict("GenUiState", {
 **⑤ `useAgentContext` 无 agentId 参数，是全局 context**
 它登记后当前页面所有 agent 请求都会带。本项目靠"其他图没声明 ag-ui 键"来隔离（见 FAQ）。
 若做多 agent 且都想读 context，需要在后端各图里分别声明并处理 `ag-ui` 键。
+
+**⑥ 页面运行时报 `useCopilotKit must be used within CopilotKitProvider`（写完前端才发现）**
+tsc/SSR 全过，但浏览器实际加载抛运行错误，栈指向 `weather-card.tsx` 的 `useRenderTool`。
+排查：`useRenderTool` 内部第 4389 行调用 `useCopilotKit()`，它在 `CopilotKitContext` 为 null
+时抛错。但 Provider（`providers.tsx`）和 hook 都从 `@copilotkit/react-core/v2` 导入，
+全项目只有一份 context，不是版本冲突；`useAgent`（approval-card/weather-prefs）同样用 v2
+却不报错。唯一结构差异浮出水面：**WeatherCard 是页面里唯一没包 `<Suspense>` 的 v2 hook
+组件**。根因：Provider 用 `<Suspense fallback={children}>`，Next 16 预渲染阶段 Provider 挂起时，
+fallback 是裸 children，会被提前渲染——此时 `CopilotKitContext` 还没建立，无自己 Suspense
+边界的 hook 组件就在 Provider 之外执行了。修复：给 WeatherCard 包一层 `<Suspense fallback={null}>`
+（同其他组件），把它延后到客户端、Provider 就绪后再渲染。**教训：CopilotKit v2 的所有 hook
+组件，无论有无可见 UI，都必须落在自己的 Suspense 边界里。**
 
 ### 9. 自查清单
 

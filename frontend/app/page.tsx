@@ -37,8 +37,14 @@ export default function Home() {
       <Suspense fallback={<p className="text-sm text-zinc-500">加载天气偏好…</p>}>
         <WeatherPrefs />
       </Suspense>
-      {/* WeatherCard 是纯注册 hook（返回 null），渲染时机不影响布局 */}
-      <WeatherCard />
+      {/* WeatherCard 是纯注册 hook（返回 null），但仍必须包 Suspense：
+          CopilotKitProvider 在 Next 16 预渲染阶段会挂起，其 fallback={children}
+          会提前渲染裸 children——此时 CopilotKitContext 尚未建立。没有自己
+          Suspense 边界的 hook 组件（如本组件）会因此在 Provider 之外执行
+          useRenderTool → useCopilotKit() 拿到 null 报错。包上边界即被延后到客户端渲染。 */}
+      <Suspense fallback={null}>
+        <WeatherCard />
+      </Suspense>
       <Suspense fallback={<p className="text-sm text-zinc-500">加载聊天组件…</p>}>
         <Chat />
       </Suspense>
