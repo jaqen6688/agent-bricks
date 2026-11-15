@@ -36,6 +36,12 @@ class Settings(BaseSettings):
     # 数据库（砖 3 记忆、砖 4 RAG 会用到）
     database_url: str = "postgresql://agent:agent@localhost:5432/agent_bricks"
 
+    # Embedding（砖 4 RAG）：DeepSeek 没有 embedding 接口，默认走阿里 DashScope
+    # 的 text-embedding-v3（1024 维，OpenAI 兼容模式）。换供应商 = 改三项配置
+    embedding_api_key: str = ""
+    embedding_base_url: str = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+    embedding_model: str = "text-embedding-v3"
+
     # CORS：允许哪个前端来源访问（对应 Next.js 默认的 3000 端口）
     frontend_origin: str = "http://localhost:3000"
 

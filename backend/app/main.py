@@ -3,57 +3,64 @@
 角色定位：HTTP 服务员。它自己不懂 Agent 逻辑，只负责：
   1. 接住前端的 HTTP 请求（并处理跨域）
   2. 把 /agui 路径的请求交给 AG-UI 适配层，适配层再调用我们的 graph
-  3. 提供 /health 健康检查、/threads 会话列表（砖 3 新增）
+  3. 提供 /health 健康检查、/threads 会话列表（砖 3）、/documents 文档上传（砖 4）
 
 启动方式：uv run uvicorn app.main:app --port 8000
 
 砖 3 的结构变化：记忆 graph 需要 Postgres 连接池和建表（异步操作），
-所以砖 3 的 agent 改在 lifespan（应用生命周期钩子）里组装——
+所以 agent 改在 lifespan（应用生命周期钩子）里组装——
 应用启动时建连接池 → 建表 → 组装 graph → 注册端点；应用关闭时归还连接。
+
+砖 4 的结构变化：主力端点 /agui 换成 rag_agent（= 砖 3 记忆图 + 检索工具）；
+新增 /documents 上传接口（文档 → 切分 → embedding → pgvector）。
 """
 
 from contextlib import asynccontextmanager
+from typing import Annotated
 
 # AG-UI 适配层：把 LangGraph 的输出翻译成前端能懂的标准事件流（SSE）
 from ag_ui_langgraph import LangGraphAgent, add_langgraph_fastapi_endpoint
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import get_settings
 from app.core.db import create_pool_and_checkpointer, list_threads_summary
 from app.core.llm import get_llm
+from app.core.rag import ensure_documents_table, ingest_document
 from app.graphs.brick_00_echo import graph as echo_graph
 from app.graphs.brick_01_minimal_agent import graph as chat_graph
 from app.graphs.brick_02_tools import graph as tools_graph
-from app.graphs.brick_03_memory import build_graph as build_memory_graph
+from app.graphs.brick_04_rag import build_graph as build_rag_graph
 
 settings = get_settings()  # 读取 .env 里的配置
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """应用生命周期：启动时准备"带记忆的 graph"，关闭时释放数据库连接。
+    """应用生命周期：启动时准备"带记忆 + 带知识库的 graph"，关闭时释放连接。
 
-    为什么砖 3 开始需要 lifespan？砖 2 的 InMemorySaver 是纯内存对象，
-    随手 new 就行；砖 3 的 AsyncPostgresSaver 要连数据库、建表（都是异步
-    操作），必须等这些就绪后才能组装 graph——lifespan 是做这件事的标准位置。
+    为什么需要 lifespan？AsyncPostgresSaver 要连数据库、建表（异步操作），
+    必须等这些就绪后才能组装 graph——lifespan 是做这件事的标准位置。
     """
     pool, checkpointer = await create_pool_and_checkpointer()
-    app.state.pool = pool  # 关闭时用
+    app.state.pool = pool  # 关闭时用；rag 检索和文档入库共用这个池子
     app.state.checkpointer = checkpointer  # /threads 端点读记忆时用
 
-    # 砖 3 主力图：复用砖 2 的工具循环能力（本砖文件是复制砖 2 再改的），
-    # 记忆存档器换成 AsyncPostgresSaver——重启不丢。
-    memory_graph = build_memory_graph(get_llm(), checkpointer=checkpointer)
-    memory_agent = LangGraphAgent(name="memory_agent", graph=memory_graph)
-    add_langgraph_fastapi_endpoint(app, memory_agent, "/agui")
+    # 砖 4：建知识库表（幂等）——documents 表 + HNSW 向量索引
+    await ensure_documents_table(pool)
+
+    # 主力图：砖 4 rag_agent = 砖 3 记忆图 + rag_search 检索工具。
+    # 检索走 pgvector（search_fn 不传，build_graph 内部用 pool 组装默认实现）。
+    rag_graph = build_rag_graph(get_llm(), checkpointer=checkpointer, pool=pool)
+    rag_agent = LangGraphAgent(name="rag_agent", graph=rag_graph)
+    add_langgraph_fastapi_endpoint(app, rag_agent, "/agui")
 
     yield  # 应用运行中……
 
     await pool.close()  # 应用关闭：归还全部数据库连接
 
 
-app = FastAPI(title="Agent Bricks", version="0.2.0", lifespan=lifespan)
+app = FastAPI(title="Agent Bricks", version="0.3.0", lifespan=lifespan)
 
 # CORS：浏览器的安全机制。前端(localhost:3000)和后端(localhost:8000)端口不同，
 # 浏览器会拦截跨端口请求，必须在这里明确放行前端来源。
@@ -70,7 +77,7 @@ app.add_middleware(
 # add_langgraph_fastapi_endpoint 把它挂到指定路径上。
 #
 # 历史端点全部保留（对照学习用），主端点 /agui 始终是最新一块砖：
-#   /agui        ← 砖 3 memory_agent（带 Postgres 记忆，当前主力，lifespan 里注册）
+#   /agui        ← 砖 4 rag_agent（记忆 + 知识库检索，当前主力，lifespan 里注册）
 #   /agui-tools  ← 砖 2 tools_agent（无持久记忆的工具循环）
 #   /agui-chat   ← 砖 1 chat_agent（只会说话的最小 agent）
 #   /agui-echo   ← 砖 0 echo_agent（哑巴回显）
@@ -107,6 +114,39 @@ async def get_thread(thread_id: str, request: Request) -> dict:
         raise HTTPException(status_code=404, detail=f"thread {thread_id} 不存在")
     messages = snapshot.checkpoint["channel_values"].get("messages", [])
     return {"thread_id": thread_id, "message_count": len(messages)}
+
+
+# ---- 砖 4 新增：知识库文档管理 ----
+# 上传 Markdown/TXT → 切分 → embedding → 存 pgvector（documents 表）。
+# 上传和对话是两条独立链路：上传走普通 HTTP 接口，检索发生在对话的
+# rag_search 工具里——agent 自己决定什么时候查库。
+
+
+@app.post("/documents")
+async def upload_document(
+    request: Request, file: Annotated[UploadFile, File()]  # Annotated 写法：FastAPI 依赖注入的现代标准，不触发 B008
+) -> dict:
+    """上传文档进知识库（只收 .md/.markdown/.txt，单文件上限 1MB）。
+
+    流程：读文件 → chunk_text 切分 → embedding 向量化 → 写 documents 表。
+    返回 {"filename", "chunks"}（切了几块，给前端回显）。
+    """
+    filename = file.filename or "untitled"
+    if not filename.lower().endswith((".md", ".markdown", ".txt")):
+        raise HTTPException(status_code=415, detail="只支持 .md / .markdown / .txt 文件")
+
+    raw = await file.read()
+    if len(raw) > 1024 * 1024:
+        raise HTTPException(status_code=413, detail="文件超过 1MB 上限")
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as e:
+        raise HTTPException(status_code=415, detail=f"文件不是 UTF-8 文本：{e}") from None
+    if not text.strip():
+        raise HTTPException(status_code=422, detail="文件内容为空")
+
+    result = await ingest_document(request.app.state.pool, filename, text)
+    return result
 
 
 @app.get("/health")
