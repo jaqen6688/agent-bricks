@@ -7,17 +7,16 @@
 ```
 agent-bricks/
 ├── docs/                  # 技术栈、路线文档
-├── backend/               # 后端（每块砖一个 router/graph，砖 0 起就统一入口）
+├── backend/               # 后端（砖 0 起就统一入口）
 │   ├── pyproject.toml     # uv 管理
+│   ├── .env               # 环境变量（LLM/DB/LangSmith 等，不入 git）
 │   ├── app/
-│   │   ├── main.py        # FastAPI 入口
-│   │   ├── core/          # 配置、DB 连接
-│   │   ├── graphs/        # 每块砖一个子目录：brick_01/ brick_02/ ...
-│   │   └── routers/       # /agui、自有 API
+│   │   ├── main.py        # FastAPI 入口：所有端点都在这（AG-UI + /health 等自有 API）
+│   │   ├── core/          # 基础设施：config/llm/db/rag（砖 3 起）
+│   │   └── graphs/        # 一砖一文件：brick_00_echo.py / brick_01_minimal_agent.py / ...
 │   └── tests/
 ├── frontend/              # Next.js + CopilotKit（砖 0 创建，持续演进）
-├── docker-compose.yml     # Postgres 起步
-└── .env
+└── docker-compose.yml     # Postgres 起步
 ```
 
 ---
