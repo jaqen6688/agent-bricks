@@ -1,12 +1,52 @@
 # 砖 0 导读：项目骨架与全链路打通
 
 > 预计学习时间：1~2 小时。目标不是看懂每一行，而是建立一张"消息流向"的心智地图，并亲手做 3 个小实验。
+> 录课执讲用的完整教案在 [brick-00-teaching-plan.md](brick-00-teaching-plan.md)。
 
 ## 1. 这一砖解决了什么问题？
 
 在写任何 Agent 逻辑之前，先让**前端 → 后端 → 图**这条路的每一站都通。以后每块砖只需要关心"图里写什么"，运输系统直接复用。
 
-## 2. 心智地图：一条消息的旅程
+## 2. 项目全貌：先看整头大象
+
+在钻进消息流向之前，先看清这个项目长什么样。砖 0 阶段（你当前 checkout 的 `brick-00` 快照）的目录结构是这样的：
+
+```
+agent-bricks/
+├── frontend/              # Next.js 前端（聊天界面）
+│   └── app/
+│       ├── page.tsx           # 页面入口
+│       ├── chat.tsx           # 聊天组件（CopilotSidebar）
+│       ├── providers.tsx      # CopilotKit Provider（配置 agentId）
+│       ├── layout.tsx         # 根布局
+│       ├── globals.css        # 样式
+│       └── api/copilotkit/    # Runtime 路由 —— 前后端之间的中转站
+│           └── [[...slug]]/route.ts
+├── backend/               # FastAPI 后端
+│   ├── app/
+│   │   ├── main.py            # 入口：挂 AG-UI 端点 + /health
+│   │   ├── core/config.py     # 配置（砖 0 只有这一项基础设施）
+│   │   └── graphs/
+│   │       └── brick_00_echo.py   # ★ 砖 0 的核心：echo 图
+│   └── pyproject.toml         # uv 依赖管理
+├── docs/                  # 讲义 + 路线图 + 技术栈
+├── docker/ + docker-compose.yml  # Postgres/pgvector（砖 3 记忆、砖 4 RAG 才用得上）
+└── scripts/               # 录课联动脚本（teach.sh 等）
+```
+
+**三层角色，一眼记住**：
+
+| 层 | 目录 | 角色 | 砖 0 你要碰吗 |
+|---|---|---|---|
+| 前端 | `frontend/` | 用户看到什么（聊天框） | 只扫一眼，可黑盒 |
+| 中转 | `frontend/app/api/copilotkit/` | CopilotKit Runtime，管理线程、注册 agent | 只扫一眼 |
+| 后端 | `backend/` | FastAPI 挂端点 + `graphs/` 里写 Agent 逻辑 | **核心就在这**，尤其 `brick_00_echo.py` |
+
+**技术栈速览**（细节见 [tech-stack.md](tech-stack.md)）：前端 Next.js + CopilotKit，后端 FastAPI + LangGraph，协议用 AG-UI，依赖用 uv 管。砖 0 不接 LLM、不用数据库——`docker/` 和 `core/` 现在可以先忽略，它们是后面砖的道具。
+
+> **一个提醒**：你现在看到的是**砖 0 快照**，所以 `graphs/` 里只有 `brick_00_echo.py` 一个文件、`docs/` 只有 3 份文档。随着一块块砖往上砌，这些目录会逐渐长出来——这正是"砌砖"的含义。
+
+## 3. 心智地图：一条消息的旅程
 
 你在聊天框输入"你好"，发生了什么：
 
@@ -26,7 +66,7 @@
 
 **一句话总结**：CopilotKit 和 AG-UI 是快递公司，你只管往 `graphs/` 里写逻辑。
 
-## 3. 逐文件导读
+## 4. 逐文件导读
 
 ### ✅ 必须读懂（砖 1 之前）
 
@@ -54,7 +94,7 @@
 
 > 黑盒不是永远不学。砖 6（审批 UI）、砖 8（generative UI）会回来打开 chat.tsx 和 route.ts。现在硬啃 Next.js 服务端渲染 + React Suspense + 协议细节，性价比很低。
 
-## 4. 动手实验（做完才算砌完这块砖）
+## 5. 动手实验（做完才算砌完这块砖）
 
 ### 实验 1：改回显前缀（1 分钟）
 
@@ -97,7 +137,7 @@ curl -s -N -X POST http://localhost:8000/agui \
 **观察**：返回的 `data: {...}` 事件流里找 `MESSAGES_SNAPSHOT`，能看到 echo 的回复。
 **学到**：AG-UI 就是一种"每行一个 JSON 事件"的 HTTP 流式格式；前端做的事不过是消费这个流。以后调不通时，用 curl 隔离前端问题是最快的排障手段。
 
-## 5. 常见问题（FAQ）
+## 6. 常见问题（FAQ）
 
 **Q：启动顺序？**
 `docker compose up -d`（砖 0 其实还用不到数据库，但一起起省事）→ 后端 `cd backend && uv run uvicorn app.main:app --port 8000` → 前端 `cd frontend && npm run dev`。
@@ -111,16 +151,20 @@ curl -s -N -X POST http://localhost:8000/agui \
 **Q：checkpointer 是什么？为什么现在就有？**
 "存档器"。AG-UI 适配层靠它恢复会话状态，所以砖 0 就必须有（先用内存版）。砖 3 会换 Postgres 版，实现"重启服务对话不丢"。
 
-## 6. 本砖踩坑记录
+## 7. 本砖踩坑记录
 
 1. `add_langgraph_fastapi_endpoint` 要传 `LangGraphAgent` 对象，不能直接传编译后的 graph（网上示例很多是旧版）
 2. AG-UI 适配层要求 graph 带 checkpointer，否则报 "No checkpointer set"
 3. CopilotKit v2 在 Next.js 16 Cache Components 下预渲染会报 `Date.now()` 错误 → 用 Suspense 包住 Provider 和聊天组件
 4. Docker Hub 限流（429）→ 换镜像源：`docker pull docker.m.daocloud.io/pgvector/pgvector:pg16` 再 retag
 
-## 7. 自查清单
+## 8. 自查清单
 
 - [ ] 能口述"一条消息的旅程"的 5 步
 - [ ] 能说出 State / 节点 / 边分别是什么
 - [ ] 实验 1、2、3 全部完成
 - [ ] 知道出现问题时先 curl `/health` 排查
+
+---
+
+> 讲师注意：逐段口播、板书设计、演示脚本与卡点预案见 [brick-00-teaching-plan.md](brick-00-teaching-plan.md)。
