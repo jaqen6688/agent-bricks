@@ -62,10 +62,11 @@ agent-bricks/
 - `@tool` 定义 2~3 个工具（如：时间查询、计算器、模拟天气）
 - `ToolNode` + `tools_condition` 组成标准 ReAct 循环
 - 前端展示工具调用过程（CopilotKit 的工具事件渲染）
+- **从本砖起每砖带测试**：用 `FakeChatModel` 替身单测 graph（不依赖网络），工具调用循环至少 1 个测试用例
 
-**知识点**：工具绑定、多轮 tool→LLM 循环终止条件、AG-UI 的工具事件（TOOL_CALL_START/ARGS/END）。
+**知识点**：工具绑定、多轮 tool→LLM 循环终止条件、AG-UI 的工具事件（TOOL_CALL_START/ARGS/END）、测试替身（FakeChatModel）。
 
-**验收**：问"北京现在几点+3小时是几点"→ 前端能看到工具被调用两次并给出正确答案。
+**验收**：问"北京现在几点+3小时是几点"→ 前端能看到工具被调用两次并给出正确答案；`uv run pytest` 通过。
 
 ---
 
@@ -77,11 +78,13 @@ agent-bricks/
 - 接入 `langgraph-checkpoint-postgres`（AsyncPostgresSaver）
 - thread 概念：每个会话一个 thread_id，前端传给后端
 - 前端支持新建/切换/历史会话列表
+- **可观测性提前接入**：LangSmith 接入（配置已在 `.env` 约定中），能看每轮对话的完整执行 trace——从本砖起调试先看 trace 再猜
+- （前端热身，30 分钟）：在页面上显示一个来自后端的字段（如当前 thread 的消息数），为砖 6 的审批 UI 铺垫，避免前端代码一次性憋到砖 6
 - （进阶）`InMemoryStore` 跨 thread 的长期记忆
 
-**知识点**：checkpointer 原理、thread vs store、state 快照恢复。
+**知识点**：checkpointer 原理、thread vs store、state 快照恢复、LangSmith trace。
 
-**验收**：聊几轮 → 重启后端 → 刷新页面选回原 thread → 上下文仍在。
+**验收**：聊几轮 → 重启后端 → 刷新页面选回原 thread → 上下文仍在；LangSmith 里能看到本次会话的 trace。
 
 ---
 
@@ -137,15 +140,15 @@ agent-bricks/
 **目标**：从"能跑"到"能维护、能上线"。
 
 **内容**：
-- LangSmith 接入：trace 图执行、查看每个节点的输入输出
-- pytest：graph 单测（FakeChatModel）、API 集成测试
+- pytest 扩展：API 集成测试（FastAPI TestClient）；graph 单测在砖 2 起已积累，这里补齐覆盖
+- LangSmith 进阶：trace 分析、评估（evals）
 - 错误处理与重试（节点级 retry policy）
 - Docker 化 backend + frontend，compose 一键全起
 - 生产部署要点（多 worker、SSE 反代配置）
 
-**知识点**：可观测性、测试策略、retry/fallback、容器化。
+**知识点**：集成测试、评估（evals）、retry/fallback、容器化。
 
-**验收**：`docker compose up` 一条命令全栈起；LangSmith 里能看到完整执行链；CI 跑通测试。
+**验收**：`docker compose up` 一条命令全栈起；CI 跑通全部测试。
 
 ---
 
@@ -155,7 +158,7 @@ agent-bricks/
 
 **内容**：
 - 自定义工具渲染：工具结果映射为 React 组件（如天气卡片、图表）
-- Agent 与页面状态双向同步（CopilotKit `useCoAgent`）
+- Agent 与页面状态双向同步（CopilotKit v2：`useAgentContext` 写 + `onStateSnapshotEvent` 读；v1 的 `useCoAgent` 已废弃）
 - 共享 state：前端表单作为 agent 的输入源
 
 **知识点**：AG-UI STATE 事件、generative UI 模式、受控组件。
@@ -168,3 +171,19 @@ agent-bricks/
 
 - 每块砖 1~2 个学习单元，砖 0~2 是地基（打好后端心智模型），砖 3~4 是标配能力，砖 5~8 按兴趣顺序可调。
 - 每块砖完成后在 `docs/` 补一篇简短笔记（踩坑记录），积少成多。
+
+---
+
+## 每块砖的收尾流程（硬性要求，每砖必做）
+
+砌完一块砖后，必须依次完成以下六步，缺一不可：
+
+1. **验证可运行**：按该砖的"验收"标准实测通过（能跑、能看到，不接受"应该没问题"）；自砖 2 起，`uv run pytest` 必须通过
+2. **写讲义** `docs/brick-XX-guide.md`，**只含自学区**（解决问题→心智地图→消息流向→逐文件分级导读→动手实验→FAQ→踩坑记录→自查清单）。讲义服务自学者，不写任何授课内容。
+3. **写教案** `docs/brick-XX-teaching-plan.md`，讲师专用（导演分镜）：教案头/重难点地图/课前准备/**逐段脚本**（每段含口播要点+屏幕板书动作+互动提问+预判卡点+过渡语）/板书设计/演示脚本/作业预告/录后回写。**讲义与教案职责严格分离**，勿在讲义里塞授课区（历史上两者混在一份，已拆分）。样板见 `docs/brick-08-teaching-plan.md`。
+4. **补充中文注释**：本砖新增/修改的每个文件，文件头部标注角色与链路位置，核心逻辑逐行讲解，保持小白可读
+5. **git 提交**：提交信息格式 `brick-XX: 一句话描述`（文档修正等小改动用 `docs:` / `fix:` 前缀）；**git add 必须带明确路径**（如 `git add docs/`），禁止无脑 `git add -A`——曾发生实验残留被 docs 提交误扫入库的事故
+6. **打 git 标签**：`git tag brick-XX`，让 `git show brick-XX:...`、`git diff brick-XX brick-YY` 等回看命令始终可用。注意：brick-00/01 的标签内含实验残留（建仓库前实验已做，初始化提交捕获了实验后的工作区），以 main 分支最新代码为准；brick-02 起标签即干净版
+
+> 用词规范：全项目统一说"砖 / 砌砖"，不使用"积木"。
+> 复用原则：**老砖只能看，不能复用**——新砖需要旧能力时复制一份再改，不 import 旧砖的图（新旧图假设可能不同，避免隐蔽 bug）。
