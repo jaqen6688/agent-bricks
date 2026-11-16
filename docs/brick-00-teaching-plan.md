@@ -44,7 +44,7 @@
 - [ ] `docker compose up -d` 预先起好 Postgres（本课不调 LLM，但环境要齐）
 - [ ] 观众机器确认：uv、Node 22+、Docker 均可运行
 - [ ] `curl -s http://localhost:8000/health` → `{"status":"ok"}`
-- [ ] `uv run python scripts/pretty_agui.py "你好" --url http://localhost:8000/agui` 逐行事件滚动正常（brick-00 快照的端点；若在 main 录制则用 `/agui-echo`）
+- [ ] `curl -s http://localhost:8000/health` 后用事件流查看工具打消息：`uv run python scripts/pretty_agui.py "你好" --url http://localhost:8000/agui`（brick-00 快照端点为 `/agui`，main 为 `/agui-echo`）。**注意**：`pretty_agui.py` 在 `backend/scripts/`，但砖 0 tag 快照不含它——录制时从 main 的 backend 目录调用即可（脚本零外部依赖，端点一致），或直接用 `curl -N` 打 `/agui` 看原始 SSE 事件流。
 - [ ] 浏览器输入"你好"能看带 `[echo]` 前缀的流式回显
 - [ ] 终端字体 16+；终端标题隐藏主机名；`.env` 始终不入镜
 - [ ] 白板/画图工具就绪（5 站旅程图 + 快递公司比喻）
@@ -96,7 +96,7 @@
 #### 4.3 跑起来 + 看事件流（16-20min）
 
 - **口播要点**（对着终端讲，嘴跟着屏幕走）：起服务 → `curl /health` 确认活着 → `pretty_agui.py` 打消息看事件流；边滚边点出 `RUN_STARTED → STEP → MESSAGES_SNAPSHOT → RUN_FINISHED`——"这就是图执行被翻译成的一套标准事件"。
-- **动作**（终端）：`uvicorn` 起后端 → `curl /health` → `pretty_agui.py "你好" --url .../agui`（brick-00 快照端点）逐行事件滚动。
+- **动作**（终端）：`uvicorn` 起后端 → `curl /health` → 事件流查看（`pretty_agui.py` 在 brick-00 快照里没有，从 main 的 backend 目录调用，或 `curl -N` 直接打 `/agui` 看原始 SSE）逐行事件滚动。
 - **提问**："看到 `RUN_STARTED → STEP → MESSAGES_SNAPSHOT → RUN_FINISHED` 了吗？这是图执行被翻译成的标准事件。"预期：学员能指出事件名。
 - **卡点**：若 Docker Hub 429 限流（踩坑 4）——现场演示换镜像源 `docker.m.daocloud.io/pgvector/pgvector:pg16` 再 retag。
 - **过渡·逐字稿**："好，后端这一段通了。我们先停一下——休息几分钟，第二节课我们把前端接上，让这个回显能在浏览器里真正看到。"
@@ -170,7 +170,7 @@ Graph 三件套：State(消息列表) + 节点(echo_node 返回增量 dict) + �
 | # | 命令 / 操作 | 预期输出 | 讲评要点 |
 |---|---|---|---|
 | 1 | `curl -s http://localhost:8000/health` | `{"status":"ok"}` | 先建立"后端活着"的信任 |
-| 2 | `uv run python scripts/pretty_agui.py "你好" --url http://localhost:8000/agui` | 逐行事件滚动 | 比 curl 直观，突出 RUN/STEP/MESSAGES_SNAPSHOT/FINISHED（brick-00 快照端点为 `/agui`，main 为 `/agui-echo`） |
+| 2 | `uv run python scripts/pretty_agui.py "你好" --url http://localhost:8000/agui`（脚本不在砖 0 快照里，从 main 的 backend 调用；或 `curl -N` 打 `/agui` 看 SSE） | 逐行事件滚动 | 比 curl 直观，突出 RUN/STEP/MESSAGES_SNAPSHOT/FINISHED（brick-00 快照端点为 `/agui`，main 为 `/agui-echo`） |
 | 3 | 浏览器输入"你好" | 带 `[echo]` 前缀的流式回显 | 端到端通的证据 |
 | 4 | 改 echo 前缀 `[brick0]` → 重发 | 前缀变化 | 热重载 + 前后端连通 |
 
