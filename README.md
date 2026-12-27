@@ -2,6 +2,8 @@
 
 像砌砖一样，从 0 到 1 学习 Agent 开发。**一块砖 = 一节课**，每块砖都可独立运行、可对照回看。
 
+[![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+
 ## 技术栈
 
 Python + uv · LangGraph · FastAPI（AG-UI 协议）· PostgreSQL/pgvector · Next.js + CopilotKit
@@ -57,23 +59,41 @@ git show brick-02:backend/app/graphs/brick_02_tools.py   # 看某砖时的某文
 git diff brick-01 brick-02                                # 两块砖之间的全部差异
 ```
 
+## 前置要求
+
+| 项 | 要求 | 说明 |
+|---|---|---|
+| Python | >= 3.12，装 [uv](https://docs.astral.sh/uv/) | 后端运行与测试 |
+| Docker | Docker Engine + Compose | 启动 Postgres 16 + pgvector |
+| Node.js | >= 20.9，npm | 前端（Next.js 16 + CopilotKit） |
+| LLM API Key | 砖 1 起必需 | 任意 OpenAI 兼容接口，填 `backend/.env` 的 `LLM_API_KEY` / `LLM_BASE_URL` / `LLM_MODEL` 三项；按量计费，费用取决于所选模型与实际调用量 |
+| Embedding API Key | 砖 4 起需要，可跳过 | 默认阿里百炼 DashScope 的 `text-embedding-v3`，用于知识库上传与检索；只跑砖 0~3 可不填 |
+| LangSmith API Key | 可选 | `smith.langchain.com` 免费注册，填了自动上报 trace，调试 agent 行为更方便 |
+
+> 不想产生任何 LLM 费用？砖 0 的 echo agent 不需要 API Key，测试套件用测试替身也不调真实 LLM（`cd backend && uv run pytest`）。
+
 ## 快速开始
 
 ```bash
-# 1. 数据库
-docker compose up -d
+# 1. 先建 .env（compose 的 backend 服务会读它，不建会报 env file not found）
+cp backend/.env.example backend/.env
+#    填入 LLM_API_KEY（砖 1 起必需）；砖 4 起另填 EMBEDDING_API_KEY（阿里百炼平台申请，
+#    只想跑砖 0~3 可不填）；可选填 LANGSMITH_API_KEY（smith.langchain.com 免费注册，
+#    每轮对话的完整 trace 自动上报，调试 agent 行为先看 trace 再猜）
 
-# 2. 后端（先复制 backend/.env.example 为 backend/.env 并填入 LLM key）
-#    砖 4 起需填 EMBEDDING_API_KEY（阿里百炼平台申请，文档上传/检索用；
-#    只想跑砖 0~3 可不填）。可选：填 LANGSMITH_API_KEY（smith.langchain.com
-#    免费注册），每轮对话的完整 trace 自动上报，调试 agent 行为先看 trace 再猜
+# 2. 只起数据库（后端与前端接下来在本地跑，便于改代码热重载）
+docker compose up -d postgres
+
+# 3. 后端
 cd backend && uv sync && uv run uvicorn app.main:app --port 8000
 
-# 3. 前端
+# 4. 前端（另开一个终端）
 cd frontend && npm install && npm run dev
 
-# 4. 打开 http://localhost:3000
+# 5. 打开 http://localhost:3000
 ```
+
+> 想用 Docker 一键起全栈（postgres + backend + frontend）？在 `.env` 就绪后执行 `docker compose up -d` 即可，无需第 3、4 步。
 
 ## 演示工具（排障 & 录课）
 
@@ -102,3 +122,13 @@ docker exec agent-bricks-postgres psql -U agent -d agent_bricks -c "\dt+"  # 看
 ## 开发规范
 
 见 [docs/bricks-roadmap.md](docs/bricks-roadmap.md)：每块砖收尾必做六步（验证 / 讲义 / 教案 / 注释 / 提交 / 打标签），讲义与教案职责分离，一砖一提交一标签。
+
+## 联系作者
+
+欢迎扫码添加微信，交流 Agent 开发、砌砖进度，或反馈课程问题；更多文章见 [个人博客 jaqen.cc](https://jaqen.cc/)。
+
+<img src="resources/wechat-qr.jpg" width="150" />
+
+## License
+
+[GPL v3](LICENSE) © Jaqen
